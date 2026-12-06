@@ -488,7 +488,7 @@
           <span class="frame-lines" id="playerFrameLines"></span>
           <span class="mono" id="playerMono"></span>
           <span class="ptitle" id="playerArtTitle"></span>
-          <iframe id="playerFrame" class="player-frame" title="Vídeo no Google Drive" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
+          <iframe id="playerFrame" class="player-frame" title="Reprodutor de vídeo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
         </div>
         <div class="player-info">
           <h3 id="playerTitle"></h3>
@@ -572,6 +572,14 @@
       }
       function drivePreviewUrl(m) {
         return (!m.folder && m.fid && m.fid.indexOf("U:") !== 0) ? "https://drive.google.com/file/d/" + m.fid + "/preview" : null;
+      }
+      function externalPreviewUrl(m) {
+        if (!m.fid || m.fid.indexOf("U:") !== 0) return null;
+        var url = m.fid.slice(2);
+        var match = url.match(/(?:youtube\\.com\\/(?:watch\\?.*v=|shorts\\/|embed\\/)|youtu\\.be\\/)([A-Za-z0-9_-]{11})/);
+        if (match) return "https://www.youtube-nocookie.com/embed/" + match[1] + "?autoplay=1&rel=0";
+        if (/archive\\.org\\/(?:download|embed)\\//i.test(url)) return url.replace("/download/", "/embed/");
+        return null;
       }
       var SAGA_TITLES = ["Sobrenatural", "Sobrenatural 2", "Sobrenatural 3 — A Origem", "Sobrenatural 4 — A Última Chave", "Sobrenatural 5 — A Porta Vermelha", "Sobrenatural — Agora Entre Nós"];
       function isSaga(m) { return SAGA_TITLES.indexOf(m.t) !== -1; }
@@ -1014,11 +1022,17 @@
         link.href = driveViewUrl(m);
         var note = document.getElementById("playerNote");
         var preview = drivePreviewUrl(m);
+        var externalPreview = externalPreviewUrl(m);
         if (preview) {
           frame.src = preview;
           frame.hidden = false;
           link.textContent = "Assistir no Drive";
-          note.textContent = "O filme abre aqui mesmo, no player do Google Drive — a barra de progresso é a do vídeo, com a duração real dele (filmes têm horas, não minutos). Toque no ▶ do vídeo para começar. Se o Drive pedir login ou permissão, use “Assistir no Drive”.";
+          note.textContent = "O vídeo do Google Drive é carregado aqui. Se o Drive pedir login ou permissão, use “Assistir no Drive”.";
+        } else if (externalPreview) {
+          frame.src = externalPreview;
+          frame.hidden = false;
+          link.textContent = "Abrir fonte original";
+          note.textContent = "Tentando reproduzir este conteúdo externo dentro do aplicativo. Se a fonte bloquear a incorporação, use “Abrir fonte original”.";
         } else if (m.folder) {
           frame.removeAttribute("src");
           frame.hidden = true;
