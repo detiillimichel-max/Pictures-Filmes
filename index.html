@@ -309,6 +309,18 @@
       .player-note { color: #a99c80; font-size: .82rem; margin: 0; }
 
 
+      /* ---------- Barra de resultado da busca ---------- */
+      .search-status {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        background: var(--bg-raise); border: 1px solid var(--accent); border-radius: var(--radius);
+        padding: 10px 14px; margin-bottom: 14px;
+      }
+      .search-status[hidden] { display: none; }
+      .search-status-text { font-weight: 600; font-size: .95rem; }
+      .search-status-text b { color: var(--accent); }
+      .search-clear { flex: none; min-height: 2.25rem; padding: 6px 14px; font-size: .88rem; }
+      section[hidden] { display: none; }
+
       .load-wrap { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
       .load-wrap .info, .row-load .info { color: var(--ink-faint); font-size: .9rem; }
       .row-load { display: flex; justify-content: center; margin: 2px 0 10px; }
@@ -409,7 +421,7 @@
     </div>
 
     <main>
-      <section aria-labelledby="sagaTitle">
+      <section id="sagaSection" aria-labelledby="sagaTitle">
         <div class="section-head">
           <h2 id="sagaTitle">Saga Sobrenatural — ordem para assistir</h2>
           <span class="count">6 filmes no seu Drive</span>
@@ -417,7 +429,7 @@
         <div class="saga" id="sagaStrip"></div>
       </section>
 
-      <section aria-labelledby="rowsTitle">
+      <section id="rowsSection" aria-labelledby="rowsTitle">
         <div class="section-head">
           <h2 id="rowsTitle">Carrosséis por gênero</h2>
           <span class="count">Arraste ou use as setas</span>
@@ -425,7 +437,7 @@
         <div id="genreRows"></div>
       </section>
 
-      <section aria-labelledby="catalogTitle">
+      <section id="catalogSection" aria-labelledby="catalogTitle">
         <div class="section-head">
           <h2 id="catalogTitle">Catálogo completo</h2>
           <span class="head-right">
@@ -436,14 +448,21 @@
             </span>
           </span>
         </div>
+        <div class="search-status" id="searchStatus" hidden>
+          <span class="search-status-text" id="searchStatusText" role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn-line search-clear" id="clearFiltersBtn">✕ Limpar busca e filtros</button>
+        </div>
         <div class="carousel" id="grid" aria-label="Catálogo em carrossel"></div>
         <div class="load-wrap" id="loadWrap">
           <button type="button" class="btn btn-line" id="loadMoreBtn">Carregar mais títulos</button>
           <span class="info" id="loadMoreInfo"></span>
         </div>
         <div class="empty" id="emptyState" hidden>
-          <b>Nada por aqui com esse filtro</b>
-          Tente outro título ou limpe a busca para ver o catálogo inteiro.
+          <b>Nenhum título encontrado</b>
+          <span id="emptyHint">Confira a grafia ou tente só uma parte do nome — por exemplo, “Queda” em vez do título inteiro.</span>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-line" id="emptyClearBtn">Limpar busca e ver o catálogo inteiro</button>
+          </div>
         </div>
       </section>
     </main>
@@ -682,8 +701,15 @@
         if (state.extra === "video" && m.type !== "video") return false;
         if (state.extra === "lista" && !watchlist.has(m.id)) return false;
         if (state.q) {
-          var hay = norm(m.t + " " + (m.g || "") + " " + sourceLabel(m.src));
-          if (hay.indexOf(norm(state.q)) === -1) return false;
+          /* Busca por palavras: TODAS as palavras digitadas precisam aparecer
+             no título (em qualquer ordem), sem acento e sem diferenciar
+             maiúsculas — assim “queda 2”, “A QUEDA” ou “casa usher” acham
+             o filme mesmo sem o título exato e completo. */
+          var hay = norm(m.t + " " + (m.g || "") + " " + sourceLabel(m.src) + " " + typeLabel(m) + (m.y ? " " + m.y : ""));
+          var tokens = norm(state.q).split(/\s+/).filter(Boolean);
+          for (var ti = 0; ti < tokens.length; ti++) {
+            if (hay.indexOf(tokens[ti]) === -1) return false;
+          }
         }
         return true;
       }
@@ -727,6 +753,9 @@
         "</article>";
       }
       var currentList = [];
+      function isFiltering() {
+        return !!state.q || state.genre !== "Todos" || state.extra !== "todos";
+      }
       function render() {
         currentList = sorted(MOVIES.filter(matches));
         var shown = currentList.slice(0, state.visible);
@@ -736,6 +765,51 @@
         var hasMore = state.visible < currentList.length;
         loadWrap.style.display = hasMore ? "" : "none";
         if (hasMore) loadMoreInfo.textContent = "Mostrando " + shown.length + " de " + currentList.length;
+        /* Correção da busca: enquanto houver busca ou filtro ativo, a Saga e
+           os carrosséis por gênero ficam ESCONDIDOS. Antes eles continuavam
+           na tela e os resultados filtrados apareciam só no fim da página,
+           longe da vista — parecia que a busca não funcionava. Agora o
+           resultado aparece logo abaixo da caixa de busca. */
+        var filtering = isFiltering();
+        var sagaSec = document.getElementById("sagaSection");
+        var rowsSec = document.getElementById("rowsSection");
+        if (sagaSec) sagaSec.hidden = filtering;
+        if (rowsSec) rowsSec.hidden = filtering;
+        var catTitle = document.getElementById("catalogTitle");
+        if (catTitle) catTitle.textContent = filtering ? "Resultados da busca" : "Catálogo completo";
+        var status = document.getElementById("searchStatus");
+        var statusText = document.getElementById("searchStatusText");
+        if (status && statusText) {
+          status.hidden = !filtering;
+          if (filtering) {
+            var parts = [];
+            if (state.q) parts.push("por <b>“" + esc(state.q) + "”</b>");
+            if (state.genre !== "Todos") parts.push("no gênero <b>" + esc(state.genre) + "</b>");
+            if (state.extra === "filme") parts.push("só filmes");
+            if (state.extra === "serie") parts.push("só séries");
+            if (state.extra === "episodio") parts.push("só episódios");
+            if (state.extra === "video") parts.push("só vídeos");
+            if (state.extra === "lista") parts.push("na sua lista");
+            statusText.innerHTML =
+              (currentList.length === 1 ? "1 título encontrado " : currentList.length + " títulos encontrados ") +
+              parts.join(" · ");
+          }
+        }
+        var hint = document.getElementById("emptyHint");
+        if (hint && state.q) {
+          hint.textContent = "Nada com “" + state.q + "”. Confira a grafia ou tente só uma parte do nome — por exemplo, a primeira palavra do título.";
+        }
+      }
+      function clearFilters() {
+        state.q = "";
+        state.genre = "Todos";
+        state.extra = "todos";
+        state.visible = PAGE;
+        var input = document.getElementById("searchInput");
+        if (input) input.value = "";
+        buildChips();
+        render();
+        if (input) input.focus();
       }
       loadMoreBtn.addEventListener("click", function () {
         state.visible += PAGE;
@@ -817,10 +891,27 @@
 
       /* ----- Search / sort / surprise ----- */
       document.getElementById("searchInput").addEventListener("input", function (ev) {
+        var wasFiltering = isFiltering();
         state.q = ev.target.value.trim();
         state.visible = PAGE;
         render();
+        /* Ao começar a buscar, traz os resultados para a vista: rola até o
+           catálogo (que, com a Saga e os carrosséis escondidos, fica logo
+           abaixo da barra de busca). */
+        if (!wasFiltering && state.q) {
+          var cat = document.getElementById("catalogSection");
+          if (cat) cat.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
       });
+      /* O “×” nativo do campo type=search e a tecla Esc também disparam
+         estes eventos em alguns navegadores — garante a limpeza total. */
+      document.getElementById("searchInput").addEventListener("search", function (ev) {
+        if (!ev.target.value) { state.q = ""; state.visible = PAGE; render(); }
+      });
+      var clearBtn = document.getElementById("clearFiltersBtn");
+      if (clearBtn) clearBtn.addEventListener("click", clearFilters);
+      var emptyClearBtn = document.getElementById("emptyClearBtn");
+      if (emptyClearBtn) emptyClearBtn.addEventListener("click", clearFilters);
       document.getElementById("sortSelect").addEventListener("change", function (ev) {
         state.sort = ev.target.value;
         state.visible = PAGE;
@@ -1040,7 +1131,7 @@
         if ("serviceWorker" in navigator) {
           window.addEventListener("load", function () {
             navigator.serviceWorker.register("sw.js").catch(function () {
-              return navigator.serviceWorker.register("data:application/javascript;base64,LyogQ2luZW1hIGRvIERyaXZlIOKAlCBzZXJ2aWNlIHdvcmtlcgogICBHdWFyZGEgYSBww6FnaW5hIGRvIGFwcCBlbSBjYWNoZSBwYXJhIGFicmlyIHLDoXBpZG8gZSBmdW5jaW9uYXIgb2ZmbGluZQogICAobyBjYXTDoWxvZ28gYWJyZSBzZW0gaW50ZXJuZXQ7IG9zIHbDrWRlb3MgY29udGludWFtIHZpbmRvIGRvIEdvb2dsZSBEcml2ZSkuICovCnZhciBDQUNIRSA9ICJjaW5lbWEtZG8tZHJpdmUtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4vbWFuaWZlc3QuanNvbiIsCiAgIi4vaWNvbi0xOTIucG5nIiwKICAiLi9pY29uLTUxMi5wbmciLAogICIuL2hlcm8ud2VicCIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICByZXR1cm4gY2FjaGUuYWRkQWxsKENPUkUpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIGlmIChrZXkgIT09IENBQ0hFKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIHJldHVybiBudWxsOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOwogICAgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBQw6FnaW5hczogcmVkZSBwcmltZWlybywgY2FjaGUgY29tbyByZXNlcnZhIChhcHAgc2VtcHJlIGF0dWFsaXphZG8pLiAqLwogIGlmIChyZXEubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIik7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KICAvKiBEZW1haXMgYXJxdWl2b3MgZG8gYXBwOiBjYWNoZSBwcmltZWlybywgcmVkZSBjb21vIHJlc2VydmEuICovCiAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KHJlcSwgY29weSk7IH0pOwogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK");
+              return navigator.serviceWorker.register("data:application/javascript;base64,LyogQ2luZW1hIGRvIERyaXZlIOKAlCBzZXJ2aWNlIHdvcmtlcgogICBHdWFyZGEgYSBww6FnaW5hIGRvIGFwcCBlbSBjYWNoZSBwYXJhIGFicmlyIHLDoXBpZG8gZSBmdW5jaW9uYXIgb2ZmbGluZQogICAobyBjYXTDoWxvZ28gYWJyZSBzZW0gaW50ZXJuZXQ7IG9zIHbDrWRlb3MgY29udGludWFtIHZpbmRvIGRvIEdvb2dsZSBEcml2ZSkuICovCnZhciBDQUNIRSA9ICJjaW5lbWEtZG8tZHJpdmUtdjMiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4vbWFuaWZlc3QuanNvbiIsCiAgIi4vaWNvbi0xOTIucG5nIiwKICAiLi9pY29uLTUxMi5wbmciLAogICIuL2hlcm8ud2VicCIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICByZXR1cm4gY2FjaGUuYWRkQWxsKENPUkUpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIGlmIChrZXkgIT09IENBQ0hFKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIHJldHVybiBudWxsOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOwogICAgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBQw6FnaW5hczogcmVkZSBwcmltZWlybywgY2FjaGUgY29tbyByZXNlcnZhIChhcHAgc2VtcHJlIGF0dWFsaXphZG8pLiAqLwogIGlmIChyZXEubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIik7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KICAvKiBEZW1haXMgYXJxdWl2b3MgZG8gYXBwOiBjYWNoZSBwcmltZWlybywgcmVkZSBjb21vIHJlc2VydmEuICovCiAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KHJlcSwgY29weSk7IH0pOwogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK");
             }).catch(function () {
               /* Sem service worker o app continua funcionando no navegador. */
             });
