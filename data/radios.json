@@ -65,15 +65,12 @@
       "stream_url": "https://www12.senado.leg.br/radiosenado/fmaac/playlist.m3u8"
     },
     {
-      "bandplay_url": "https://bandplay.com/",
       "category": "Notícias",
-      "channel_url": "https://www.youtube.com/@radiobandeirantes",
       "icon": "newspaper",
-      "live_url": "https://www.youtube.com/@radiobandeirantes/live",
       "name": "Rádio Bandeirantes",
-      "note": "Notícias e esporte — 107,3 FM em São Paulo. Rádio oficial — abre no site da Band. O BandPlay continua como segunda opção.",
+      "note": "Notícias e esporte — 107,3 FM em São Paulo. Toque e abre direto no site oficial da rádio.",
       "site_url": "https://www.band.com.br/radios/radio-bandeirantes",
-      "type": "site_only"
+      "type": "direct_site"
     },
     {
       "category": "Música",

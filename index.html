@@ -549,7 +549,7 @@
           <h2 id="radioTitle"><i data-lucide="radio"></i> Rádio ao vivo</h2>
           <span class="count" id="radioCount"></span>
         </div>
-        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, toque em “Site oficial” na barra do player para ouvir no site dela. A Rádio Bandeirantes e a Antena 1 abrem no site oficial delas — o BandPlay continua como segunda opção da Bandeirantes.</p>
+        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, toque em “Site oficial” na barra do player para ouvir no site dela. A Rádio Bandeirantes abre direto no site oficial dela ao tocar no cartão. A Antena 1 abre no site oficial dela.</p>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="radioSearchInput" placeholder="Buscar rádio… ex.: MEC, Nacional, Senado" aria-label="Buscar rádio" />
@@ -561,6 +561,7 @@
           <b>Nenhuma rádio encontrada</b>
           <span>Tente só uma parte do nome ou limpe o filtro de categoria.</span>
         </div>
+        <p class="tv-note" style="margin-top:14px;">Quer ouvir também pelo streaming da Band? Abra o <a href="https://bandplay.com/" target="_blank" rel="noopener">BandPlay</a> — é um link separado, fora do cartão da Rádio Bandeirantes.</p>
       </section>
     </main>
 
@@ -569,7 +570,7 @@
         <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 022, filmes-drive-2 e do catálogo Drive/OIO — 2.286 títulos únicos, já sem duplicados.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
-        <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes e a Antena 1 abrem no site oficial delas; o BandPlay continua como segunda opção da Bandeirantes.</span>
+        <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
         <span>Aba <b>TV</b>: 11.480 canais ao vivo no catálogo — toque em um canal para assistir; se o stream estiver fora do ar, o vídeo não abre e o app avisa. No topo da aba TV ficam os <b>Canais públicos</b> (TV Cultura, TV Brasil, TV Senado, TV Câmara, TV Justiça, TV Escola, Canal Saúde e SescTV), com transmissão oficial no YouTube.</span>
       </div>
     </footer>
@@ -1418,7 +1419,7 @@
           var i = radioState.radios.indexOf(r);
           return '<button type="button" class="tv-card" data-radioidx="' + i + '">'
             + '<span class="tv-ic"><i data-lucide="' + esc(r.icon || "radio") + '"></i></span>'
-            + '<span><span class="tv-t">' + esc(r.name) + '</span><br><span class="tv-s">' + esc(r.category || "") + (r.type === "youtube_live" ? " · YouTube oficial" : r.type === "site_only" ? " · Site oficial" : " · Ao vivo") + "</span></span></button>";
+            + '<span><span class="tv-t">' + esc(r.name) + '</span><br><span class="tv-s">' + esc(r.category || "") + (r.type === "youtube_live" ? " · YouTube oficial" : (r.type === "site_only" || r.type === "direct_site") ? " · Site oficial" : " · Ao vivo") + "</span></span></button>";
         }).join("");
         document.getElementById("radioCount").textContent = radioState.radios.length + " rádios";
         document.getElementById("radioEmpty").hidden = list.length > 0;
@@ -1450,12 +1451,19 @@
       function openRadio(idx) {
         var r = radioState.radios[idx];
         if (!r) return;
+        /* Rádio que abre direto no site oficial, sem diálogo e sem
+           passar por nenhum outro serviço: ao tocar no cartão, abre a
+           página oficial da rádio em nova aba. É o caso da Rádio
+           Bandeirantes, cujo endereço oficial o Michel mandou. */
+        if (r.type === "direct_site") {
+          stopRadio();
+          window.open(r.site_url, "_blank", "noopener");
+          return;
+        }
         /* Rádio sem stream de áudio direto que funcione no app: a emissora
-           não publica link fixo de áudio (o da Bandeirantes via CDN de
-           terceiros não abriu no celular do Michel, e o da Antena 1 não
-           pôde ser verificado). Abre o diálogo com a página oficial da
-           rádio em nova aba (target _blank, rel noopener) e, no caso da
-           Bandeirantes, o BandPlay como segunda opção. */
+           não publica link fixo de áudio (o da Antena 1 não pôde ser
+           verificado). Abre o diálogo só com a página oficial da rádio
+           em nova aba (target _blank, rel noopener). */
         if (r.type === "site_only") {
           stopRadio();
           document.getElementById("pubTitle").textContent = r.name;
@@ -1465,9 +1473,7 @@
           siteMain.textContent = "▶ Ouvir no site oficial";
           siteMain.href = r.site_url;
           var site2 = document.getElementById("pubSiteLink");
-          if (r.bandplay_url) { site2.textContent = "BandPlay"; site2.href = r.bandplay_url; site2.hidden = false; }
-          else if (r.live_url) { site2.textContent = "YouTube oficial"; site2.href = r.live_url; site2.hidden = false; }
-          else site2.hidden = true;
+          site2.hidden = true;
           var dlgSite = document.getElementById("pubDialog");
           if (typeof dlgSite.showModal === "function") dlgSite.showModal(); else dlgSite.setAttribute("open", "");
           return;
