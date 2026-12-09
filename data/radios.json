@@ -65,14 +65,23 @@
       "stream_url": "https://www12.senado.leg.br/radiosenado/fmaac/playlist.m3u8"
     },
     {
+      "bandplay_url": "https://bandplay.com/",
       "category": "Notícias",
-      "icon": "newspaper",
-      "name": "Rádio Bandeirantes",
-      "note": "Notícias e esporte — 107,3 FM em São Paulo. Agora toca direto no app, só áudio. Se não abrir, ouça no BandPlay ou no YouTube oficial.",
       "channel_url": "https://www.youtube.com/@radiobandeirantes",
+      "icon": "newspaper",
       "live_url": "https://www.youtube.com/@radiobandeirantes/live",
-      "site_url": "https://bandplay.com/",
-      "stream_url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RadioBandeirantesAAC.m3u8"
+      "name": "Rádio Bandeirantes",
+      "note": "Notícias e esporte — 107,3 FM em São Paulo. Rádio oficial — abre no site da Band. O BandPlay continua como segunda opção.",
+      "site_url": "https://www.band.com.br/radios/radio-bandeirantes",
+      "type": "site_only"
+    },
+    {
+      "category": "Música",
+      "icon": "music",
+      "name": "Rádio Antena 1",
+      "note": "Música internacional e flashback — 94,7 FM em São Paulo. Rádio oficial — abre no site da Antena 1.",
+      "site_url": "https://www.antena1.com.br/",
+      "type": "site_only"
     }
   ]
 }
