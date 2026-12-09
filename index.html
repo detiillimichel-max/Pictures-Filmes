@@ -506,6 +506,12 @@
           <span class="count" id="tvCount"></span>
         </div>
         <p class="tv-note">Canais de TV ao vivo do catálogo. Busque pelo nome ou filtre por categoria. O canal só toca se o stream estiver no ar na hora — se não abrir aqui, toque no canal e depois em “Abrir no VLC”.</p>
+        <div class="section-head" style="margin-top:6px;">
+          <h3 style="font-family:'Oswald',sans-serif;font-size:1.15rem;font-weight:600;margin:0;"><i data-lucide="landmark"></i> Canais públicos</h3>
+          <span class="count" id="pubCount"></span>
+        </div>
+        <p class="tv-note">Canais públicos oficiais, com transmissão ao vivo no YouTube. Toque num canal para assistir no YouTube oficial — o vídeo ao vivo muda a cada transmissão, por isso o app abre a página oficial de ao vivo do canal.</p>
+        <div class="tv-grid" id="pubGrid" style="margin-bottom:18px;" aria-label="Canais públicos"></div>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="tvSearchInput" placeholder="Buscar canal… ex.: Band, SBT, ESPN" aria-label="Buscar canal" />
@@ -529,7 +535,7 @@
         <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 022, filmes-drive-2 e do catálogo Drive/OIO — 2.286 títulos únicos, já sem duplicados.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
-        <span>Aba <b>TV</b>: 11.480 canais ao vivo no catálogo — toque em um canal para assistir; se o stream estiver fora do ar, o vídeo não abre e o app avisa.</span>
+        <span>Aba <b>TV</b>: 11.480 canais ao vivo no catálogo — toque em um canal para assistir; se o stream estiver fora do ar, o vídeo não abre e o app avisa. No topo da aba TV ficam os <b>Canais públicos</b> (TV Cultura, TV Brasil, TV Senado, TV Câmara, TV Justiça, TV Escola, Canal Saúde e SescTV), com transmissão oficial no YouTube.</span>
       </div>
     </footer>
 
@@ -586,6 +592,20 @@
         <div class="player-controls" style="margin-top:12px;">
           <a class="pbtn pbtn-drive" id="tvVlcLink" href="#" target="_blank" rel="noopener">Abrir no VLC</a>
           <button type="button" class="pbtn" id="tvCloseBtn">Fechar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="pubDialog" aria-labelledby="pubTitle">
+      <button class="modal-close" id="pubClose" type="button" aria-label="Fechar">✕</button>
+      <div style="padding:22px;">
+        <h3 id="pubTitle" style="font-family:'Oswald',sans-serif;font-size:1.35rem;font-weight:600;margin:0 0 4px;"></h3>
+        <p class="aka" id="pubSub" style="color:var(--ink-faint);margin:0 0 12px;"></p>
+        <p class="tv-note" id="pubNote"></p>
+        <div class="player-controls" style="margin-top:12px;">
+          <a class="pbtn pbtn-drive" id="pubYtLink" href="#" target="_blank" rel="noopener">▶ Assistir no YouTube</a>
+          <a class="pbtn" id="pubSiteLink" href="#" target="_blank" rel="noopener">Site oficial</a>
+          <button type="button" class="pbtn" id="pubCloseBtn">Fechar</button>
         </div>
       </div>
     </dialog>
@@ -1255,6 +1275,60 @@
           e.querySelector("span").textContent = "Verifique a internet e abra a aba TV de novo.";
         });
       }
+      /* ---------- Aba TV: canais públicos oficiais (data/public-channels.json) ----------
+         Só canais oficiais no YouTube. O vídeo ao vivo de cada canal muda a cada
+         transmissão, por isso o app abre a página oficial /live do canal no YouTube,
+         em vez de guardar um ID de vídeo que ficaria velho. */
+      var pubState = { loaded: false, loading: false, channels: [] };
+      function renderPub() {
+        var grid = document.getElementById("pubGrid");
+        grid.innerHTML = pubState.channels.map(function (c, i) {
+          return '<button type="button" class="tv-card" data-pubidx="' + i + '">'
+            + '<span class="tv-ic"><i data-lucide="' + esc(c.icon || "tv") + '"></i></span>'
+            + '<span><span class="tv-t">' + esc(c.name) + '</span><br><span class="tv-s">' + esc(c.category || "") + " · YouTube oficial</span></span></button>";
+        }).join("");
+        document.getElementById("pubCount").textContent = pubState.channels.length + " canais";
+        tvIcons();
+      }
+      function fetchPub() {
+        if (pubState.loaded || pubState.loading) return;
+        pubState.loading = true;
+        document.getElementById("pubGrid").innerHTML = "<p class=\"tv-note\">Carregando os canais públicos…</p>";
+        fetch("./data/public-channels.json").then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (data) {
+          pubState.channels = data.channels || [];
+          pubState.loaded = true; pubState.loading = false;
+          renderPub();
+        }).catch(function () {
+          pubState.loading = false;
+          document.getElementById("pubGrid").innerHTML = "<p class=\"tv-note\">Não consegui carregar os canais públicos. Verifique a internet e abra a aba TV de novo.</p>";
+        });
+      }
+      function openPubChannel(idx) {
+        var c = pubState.channels[idx];
+        if (!c) return;
+        document.getElementById("pubTitle").textContent = c.name;
+        document.getElementById("pubSub").textContent = (c.category || "") + " · Canal público oficial";
+        document.getElementById("pubNote").textContent = c.note || "";
+        var yt = document.getElementById("pubYtLink");
+        yt.href = c.live_url || c.channel_url;
+        var site = document.getElementById("pubSiteLink");
+        site.href = c.site_url || c.channel_url;
+        var dlg = document.getElementById("pubDialog");
+        if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+      }
+      document.getElementById("pubGrid").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-pubidx]");
+        if (b) openPubChannel(parseInt(b.getAttribute("data-pubidx"), 10));
+      });
+      document.getElementById("pubClose").addEventListener("click", function () { document.getElementById("pubDialog").close(); });
+      document.getElementById("pubCloseBtn").addEventListener("click", function () { document.getElementById("pubDialog").close(); });
+      document.getElementById("pubDialog").addEventListener("click", function (ev) {
+        if (ev.target === document.getElementById("pubDialog")) document.getElementById("pubDialog").close();
+      });
+
       function switchTab(name) {
         var isTv = name === "tv";
         document.body.classList.toggle("show-tv", isTv);
@@ -1266,7 +1340,7 @@
         document.getElementById("rowsSection").hidden = isTv;
         document.getElementById("catalogSection").hidden = isTv;
         document.getElementById("tvSection").hidden = !isTv;
-        if (isTv) { fetchTv(); } else { render(); }
+        if (isTv) { fetchTv(); fetchPub(); } else { render(); }
         tvIcons();
       }
       function stopTv() {
