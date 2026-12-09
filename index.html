@@ -542,7 +542,7 @@
           <h2 id="radioTitle"><i data-lucide="radio"></i> Rádio ao vivo</h2>
           <span class="count" id="radioCount"></span>
         </div>
-        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, o stream pode estar fora do ar — tente pelo site oficial dela.</p>
+        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, o stream pode estar fora do ar — tente pelo site oficial dela. A Rádio Bandeirantes abre no YouTube oficial dela.</p>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="radioSearchInput" placeholder="Buscar rádio… ex.: MEC, Nacional, Senado" aria-label="Buscar rádio" />
@@ -1358,8 +1358,10 @@
         document.getElementById("pubSub").textContent = (c.category || "") + " · Canal público oficial";
         document.getElementById("pubNote").textContent = c.note || "";
         var yt = document.getElementById("pubYtLink");
+        yt.textContent = "▶ Assistir no YouTube";
         yt.href = c.live_url || c.channel_url;
         var site = document.getElementById("pubSiteLink");
+        site.textContent = "Site oficial";
         site.href = c.site_url || c.channel_url;
         var dlg = document.getElementById("pubDialog");
         if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
@@ -1407,7 +1409,7 @@
           var i = radioState.radios.indexOf(r);
           return '<button type="button" class="tv-card" data-radioidx="' + i + '">'
             + '<span class="tv-ic"><i data-lucide="' + esc(r.icon || "radio") + '"></i></span>'
-            + '<span><span class="tv-t">' + esc(r.name) + '</span><br><span class="tv-s">' + esc(r.category || "") + " · Ao vivo</span></span></button>";
+            + '<span><span class="tv-t">' + esc(r.name) + '</span><br><span class="tv-s">' + esc(r.category || "") + (r.type === "youtube_live" ? " · YouTube oficial" : " · Ao vivo") + "</span></span></button>";
         }).join("");
         document.getElementById("radioCount").textContent = radioState.radios.length + " rádios";
         document.getElementById("radioEmpty").hidden = list.length > 0;
@@ -1438,6 +1440,24 @@
       function openRadio(idx) {
         var r = radioState.radios[idx];
         if (!r) return;
+        /* Rádio só no YouTube oficial (sem stream de áudio direto): abre o
+           diálogo com os links oficiais, em vez de tentar tocar um stream
+           que não existe. Ex.: Rádio Bandeirantes. */
+        if (r.type === "youtube_live" || !r.stream_url) {
+          stopRadio();
+          document.getElementById("pubTitle").textContent = r.name;
+          document.getElementById("pubSub").textContent = (r.category || "") + " · Rádio ao vivo no YouTube oficial";
+          document.getElementById("pubNote").textContent = (r.note || "") + " O ao vivo abre no YouTube oficial dela.";
+          var yt = document.getElementById("pubYtLink");
+          yt.textContent = "▶ Ouvir no YouTube";
+          yt.href = r.live_url || r.channel_url;
+          var site = document.getElementById("pubSiteLink");
+          site.textContent = "Site oficial (BandPlay)";
+          site.href = r.site_url || r.channel_url;
+          var dlg = document.getElementById("pubDialog");
+          if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+          return;
+        }
         document.getElementById("radioBarName").textContent = r.name;
         document.getElementById("radioBarSub").textContent = (r.category || "") + " · Ao vivo · só áudio";
         document.getElementById("radioBar").hidden = false;
