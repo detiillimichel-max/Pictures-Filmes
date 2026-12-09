@@ -521,6 +521,13 @@
         </div>
         <p class="tv-note">Canais públicos oficiais, com transmissão ao vivo no YouTube. Toque num canal para assistir no YouTube oficial — o vídeo ao vivo muda a cada transmissão, por isso o app abre a página oficial de ao vivo do canal.</p>
         <div class="tv-grid" id="pubGrid" style="margin-bottom:18px;" aria-label="Canais públicos"></div>
+        <div class="section-head" style="margin-top:6px;">
+          <h3 style="font-family:'Oswald',sans-serif;font-size:1.15rem;font-weight:600;margin:0;"><i data-lucide="play"></i> Streaming</h3>
+        </div>
+        <p class="tv-note">Globoplay é o streaming pago da Globo — não é TV aberta nem grátis, e não toca dentro do app. Precisa de conta e assinatura. Toque para abrir o site oficial.</p>
+        <div class="tv-grid" style="margin-bottom:18px;" aria-label="Streaming">
+          <a class="tv-card" href="https://globoplay.globo.com/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="play"></i></span><span><span class="tv-t">Globoplay</span><br><span class="tv-s">Streaming pago · Precisa de assinatura · Site oficial</span></span></a>
+        </div>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="tvSearchInput" placeholder="Buscar canal… ex.: Band, SBT, ESPN" aria-label="Buscar canal" />
@@ -542,7 +549,7 @@
           <h2 id="radioTitle"><i data-lucide="radio"></i> Rádio ao vivo</h2>
           <span class="count" id="radioCount"></span>
         </div>
-        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, o stream pode estar fora do ar — tente pelo site oficial dela. A Rádio Bandeirantes abre no YouTube oficial dela.</p>
+        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, toque em “Site oficial” na barra do player para ouvir no site dela. A Rádio Bandeirantes agora toca direto no app, só áudio, e o BandPlay continua como site oficial dela.</p>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="radioSearchInput" placeholder="Buscar rádio… ex.: MEC, Nacional, Senado" aria-label="Buscar rádio" />
@@ -562,7 +569,7 @@
         <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 022, filmes-drive-2 e do catálogo Drive/OIO — 2.286 títulos únicos, já sem duplicados.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
-        <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app.</span>
+        <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes também toca direto no app, e o BandPlay continua como site oficial dela.</span>
         <span>Aba <b>TV</b>: 11.480 canais ao vivo no catálogo — toque em um canal para assistir; se o stream estiver fora do ar, o vídeo não abre e o app avisa. No topo da aba TV ficam os <b>Canais públicos</b> (TV Cultura, TV Brasil, TV Senado, TV Câmara, TV Justiça, TV Escola, Canal Saúde e SescTV), com transmissão oficial no YouTube.</span>
       </div>
     </footer>
@@ -642,6 +649,7 @@
       <span class="rb-ic"><i data-lucide="radio"></i></span>
       <span class="rb-name"><span id="radioBarName"></span><small id="radioBarSub">Ao vivo · só áudio</small></span>
       <audio id="radioAudio" controls preload="none" aria-label="Player de rádio"></audio>
+      <a class="pbtn" id="radioSiteLink" href="#" target="_blank" rel="noopener" hidden>Site oficial</a>
       <button type="button" class="pbtn rb-stop" id="radioStopBtn">■ Parar</button>
     </div>
 
@@ -1435,6 +1443,7 @@
         var a = document.getElementById("radioAudio");
         if (radioHls) { radioHls.destroy(); radioHls = null; }
         a.pause(); a.removeAttribute("src"); a.load();
+        document.getElementById("radioSiteLink").hidden = true;
         document.getElementById("radioBar").hidden = true;
       }
       function openRadio(idx) {
@@ -1452,7 +1461,7 @@
           yt.textContent = "▶ Ouvir no YouTube";
           yt.href = r.live_url || r.channel_url;
           var site = document.getElementById("pubSiteLink");
-          site.textContent = "Site oficial (BandPlay)";
+          site.textContent = "Site oficial";
           site.href = r.site_url || r.channel_url;
           var dlg = document.getElementById("pubDialog");
           if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
@@ -1461,6 +1470,9 @@
         document.getElementById("radioBarName").textContent = r.name;
         document.getElementById("radioBarSub").textContent = (r.category || "") + " · Ao vivo · só áudio";
         document.getElementById("radioBar").hidden = false;
+        var radioSite = document.getElementById("radioSiteLink");
+        if (r.site_url) { radioSite.href = r.site_url; radioSite.textContent = r.name === "Rádio Bandeirantes" ? "BandPlay" : "Site oficial"; radioSite.hidden = false; }
+        else radioSite.hidden = true;
         var a = document.getElementById("radioAudio");
         stopRadioSilent();
         if (window.Hls && Hls.isSupported() && /\.m3u8/i.test(r.stream_url)) {
