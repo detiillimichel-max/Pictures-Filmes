@@ -876,9 +876,19 @@
       var MOVIES = RAW.map(function (r, i) {
         var lk = LINKS[i] || "";
         var isFolder = lk.indexOf("F:") === 0;
-        return { id: i, t: r[0], type: TYPES[r[1]], y: r[2] ? r[2] : null, src: r[3], g: inferGenre(r[0]),
+        return { id: i, shareId: lk ? (lk.indexOf("F:") === 0 ? "folder:" + lk.slice(2) : (lk.indexOf("U:") === 0 ? "external:" + lk.slice(2) : "drive:" + lk)) : "title:" + normStr(r[0]).replace(/[^a-z0-9]+/g, "-") + "-" + TYPES[r[1]] + "-" + (r[2] || "0"), t: r[0], type: TYPES[r[1]], y: r[2] ? r[2] : null, src: r[3], g: inferGenre(r[0]),
                  fid: isFolder ? lk.slice(2) : (lk || null), folder: isFolder };
       });
+      function movieShareUrl(m) {
+        return window.location.origin + window.location.pathname + "?filme=" + encodeURIComponent(m.shareId);
+      }
+      function telegrafoShareUrl(m) {
+        var payload = { type: "pictures-filmes", movieId: m.shareId, title: m.t, url: movieShareUrl(m) };
+        return "https://telegrafo-chat.vercel.app/contacts?share=" + encodeURIComponent(JSON.stringify(payload));
+      }
+      function shareMovie(m) {
+        window.open(telegrafoShareUrl(m), "_blank", "noopener");
+      }
       function driveViewUrl(m) {
         if (!m.fid) return "https://drive.google.com/drive/search?q=" + encodeURIComponent(m.t);
         if (m.fid.indexOf("U:") === 0) return m.fid.slice(2);
@@ -1085,7 +1095,7 @@
             '<button type="button" class="fav-btn" data-fav="' + m.id + '" aria-pressed="' + inList + '" aria-label="' + (inList ? "Remover de" : "Adicionar a") + ' minha lista: ' + esc(m.t) + '">' +
               '<svg viewBox="0 0 24 24" fill="' + (inList ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.8-9C.6 8.9 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.9 3.5 7-2.3 4.4-9.9 9-9.9 9z" transform="scale(.92) translate(1,1)"/></svg>' +
             "</button>" +
-            '<a class="comment-btn" href="https://telegrafo-chat.vercel.app/" target="_blank" rel="noopener" aria-label="Comentar no Telégrafo: ' + esc(m.t) + '">' +
+            '<a class="comment-btn" href="' + esc(telegrafoShareUrl(m)) + '" target="_blank" rel="noopener" aria-label="Compartilhar no Telégrafo: ' + esc(m.t) + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>' +
             "</a>" +
           "</div>" +
@@ -1218,6 +1228,7 @@
             '<div class="modal-actions">' +
               '<button type="button" class="btn btn-primary" id="modalPlay">▶ Assistir no player</button>' +
               '<button type="button" class="btn btn-dark" id="modalCopy">Copiar título para buscar no Drive</button>' +
+              '<button type="button" class="btn btn-line" id="modalShare">Enviar pelo Telegrafo</button>' +
               '<button type="button" class="btn btn-line" id="modalFav">' + (inList ? "★ Na minha lista — remover" : "☆ Adicionar à minha lista") + "</button>" +
               '<a class="btn btn-line" href="' + esc(driveViewUrl(m)) + '" target="_blank" rel="noopener">' + (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive"))) + '</a>' +
             "</div></div>";
@@ -1230,6 +1241,7 @@
           dialog.close();
         });
         document.getElementById("modalCopy").addEventListener("click", function () { copyTitle(m); });
+        document.getElementById("modalShare").addEventListener("click", function () { shareMovie(m); });
         if (typeof dialog.showModal === "function") dialog.showModal();
         else dialog.setAttribute("open", "");
       }
@@ -1842,6 +1854,15 @@
       buildChips();
       buildRows();
       render();
+      var sharedMovieId = new URLSearchParams(window.location.search).get("filme");
+      if (sharedMovieId) {
+        var sharedMovie = MOVIES.find(function (movie) { return movie.shareId === sharedMovieId; });
+        if (sharedMovie) {
+          openDetail(sharedMovie.id);
+        } else {
+          showToast("Este título não foi encontrado no catálogo atualizado.");
+        }
+      }
       tvIcons();
     </script>
     <script>
