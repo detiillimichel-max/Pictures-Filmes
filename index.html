@@ -211,11 +211,18 @@
       .bnav-center {
         flex: none; width: 56px; height: 56px; margin: -24px 4px 0;
         border-radius: 999px; border: none;
-        background: #e8933a; color: #1c1305;
+        background: #e8933a; color: #fff;
         display: grid; place-items: center;
         box-shadow: 0 10px 24px rgba(232,147,58,.45);
+        appearance: none; -webkit-appearance: none; padding: 0;
       }
       .bnav-center svg { width: 26px; height: 26px; }
+      /* "+" em texto, não depende do Lucide: o ícone "dices" não renderizava
+         de forma confiável no botão e aparecia uma pílula branca no meio. */
+      .bnav-center .bnav-plus {
+        font-family: "Archivo", sans-serif; font-size: 2.1rem; font-weight: 700;
+        line-height: 1; color: #fff; transform: translateY(-2px);
+      }
 
       /* ---------- Layout ---------- */
       main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 120px; }
@@ -260,9 +267,21 @@
       .poster::after {
         content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
         background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
-        pointer-events: none;
+        pointer-events: none; z-index: 1;
       }
-      .poster .ptitle, .poster .pyear, .poster .mono { z-index: 1; }
+      .poster .ptitle, .poster .pyear, .poster .mono { z-index: 2; }
+      .poster .frame-lines { z-index: 2; }
+      /* Miniatura real do vídeo (Drive/YouTube), com lazy loading: fica por
+         cima do fundo tipográfico e por baixo do gradiente e do título. Se a
+         miniatura falhar, o onerror remove a <img> e o pôster tipográfico
+         aparece — nunca fica um quadrado vazio. */
+      .poster img.thumb {
+        position: absolute; inset: 0; z-index: 0;
+        width: 100%; height: 100%; object-fit: cover; display: block;
+      }
+      /* Com foto real no card, as iniciais grandes atrapalham — some, e o
+         título continua por cima da foto com o gradiente. */
+      .poster:has(img.thumb) .mono { display: none; }
       .poster:hover { transform: translateY(-3px); }
       .poster .art { position: absolute; inset: 0; }
       .poster .frame-lines {
@@ -428,6 +447,11 @@
       @media (max-width: 560px) { .modal-body { grid-template-columns: 130px 1fr; gap: 14px; padding: 16px; } }
       .modal-poster { position: relative; aspect-ratio: 2/3; border-radius: 16px; overflow: hidden; color: #fff; box-shadow: var(--shadow); }
       .modal-poster .art { position: absolute; inset: 0; }
+      .modal-poster img.thumb {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; display: block;
+      }
+      .modal-poster:has(img.thumb) .mono { display: none; }
       .modal-poster .mono {
         position: absolute; top: 14px; left: 0; right: 0; text-align: center;
         font-family: "Oswald", sans-serif; font-weight: 700; font-size: 2.6rem; color: rgba(255,255,255,.92);
@@ -716,7 +740,7 @@
       <div class="bnav-inner">
         <button type="button" class="bnav-item active" id="bnavFilmes" aria-label="Filmes"><i data-lucide="film"></i><span>Filmes</span></button>
         <button type="button" class="bnav-item" id="bnavTv" aria-label="TV"><i data-lucide="tv"></i><span>TV</span></button>
-        <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><i data-lucide="dices"></i></button>
+        <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><span class="bnav-plus" aria-hidden="true">+</span></button>
         <button type="button" class="bnav-item" id="bnavRadio" aria-label="Rádio"><i data-lucide="radio"></i><span>Rádio</span></button>
         <button type="button" class="bnav-item" id="bnavInstall" aria-label="Instalar app"><i data-lucide="download"></i><span>Instalar</span></button>
       </div>
@@ -779,6 +803,19 @@
       }
       function drivePreviewUrl(m) {
         return (!m.folder && m.fid && m.fid.indexOf("U:") !== 0) ? "https://drive.google.com/file/d/" + m.fid + "/preview" : null;
+      }
+      /* Miniatura real do vídeo para o card: a do próprio arquivo do Drive
+         (thumbnail do Google, w400) ou a capa do YouTube para os títulos
+         externos. Pastas do Drive não têm miniatura de vídeo — voltam null
+         e o card fica com o pôster tipográfico. Cerca de 1.337 títulos têm
+         arquivo no Drive e 20 têm vídeo no YouTube. */
+      function thumbUrl(m) {
+        if (!m.fid || m.folder) return null;
+        if (m.fid.indexOf("U:") === 0) {
+          var yt = m.fid.slice(2).match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          return yt ? "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg" : null;
+        }
+        return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(m.fid) + "&sz=w400";
       }
       function externalPreviewUrl(m) {
         if (!m.fid || m.fid.indexOf("U:") !== 0) return null;
@@ -955,6 +992,7 @@
           '<div style="position:relative">' +
             '<button type="button" class="poster" data-open="' + m.id + '" aria-label="Ver detalhes de ' + esc(m.t) + '">' +
               '<span class="art" style="' + artStyle(m) + '"></span>' +
+              (thumbUrl(m) ? '<img class="thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(thumbUrl(m)) + '" alt="" onerror="this.remove()">' : "") +
               '<span class="frame-lines"></span>' +
               '<span class="mono">' + esc(initials(m.t)) + "</span>" +
               '<span class="ptitle">' + esc(m.t) + "</span>" +
@@ -1082,6 +1120,7 @@
         row("Coleção", isSaga(m) ? "Saga Sobrenatural — parte " + sagaNum(m) + " de 6" : null);
         modalBody.innerHTML =
           '<div class="modal-poster"><span class="art" style="' + artStyle(m) + '"></span>' +
+            (thumbUrl(m) ? '<img class="thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(thumbUrl(m)) + '" alt="" onerror="this.remove()">' : "") +
             '<span class="mono">' + esc(initials(m.t)) + '</span>' +
             '<span class="ptitle">' + esc(m.t) + "</span></div>" +
           '<div class="modal-info"><h3 id="modalTitle">' + esc(m.t) + "</h3>" +
