@@ -79,6 +79,14 @@
       "note": "Música internacional e flashback — 94,7 FM em São Paulo. Rádio oficial — abre no site da Antena 1.",
       "site_url": "https://www.antena1.com.br/",
       "type": "site_only"
+    },
+    {
+      "category": "Música",
+      "icon": "radio",
+      "name": "Rádio América",
+      "note": "Rádio América — app do Michel, abre no site dele em nova aba.",
+      "site_url": "https://detiillimichel-max.github.io/R-dio-America/",
+      "type": "direct_site"
     }
   ]
 }

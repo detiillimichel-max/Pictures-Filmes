@@ -174,6 +174,7 @@
       .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
       .tv-error { color: #ffb4a2; font-size: .92rem; margin: 10px 0 0; }
       body.show-radio .toolbar { display: none; }
+      body.show-jogos .toolbar { display: none; }
       .radio-bar { position: fixed; left: 0; right: 0; bottom: 84px; z-index: 60; background: var(--card, #17130c); border-top: 2px solid var(--accent, #e8933a); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; box-shadow: 0 -4px 18px rgba(0,0,0,.45); }
       /* A barra só aparece quando uma rádio está tocando: sem esta regra o
          display:flex acima anulava o atributo hidden e a barra aparecia
@@ -519,6 +520,7 @@
         <button type="button" class="tab active" id="tabFilmes" data-tab="filmes" role="tab" aria-selected="true"><i data-lucide="film"></i> Filmes</button>
         <button type="button" class="tab" id="tabTv" data-tab="tv" role="tab" aria-selected="false"><i data-lucide="tv"></i> TV</button>
         <button type="button" class="tab" id="tabRadio" data-tab="radio" role="tab" aria-selected="false"><i data-lucide="radio"></i> Rádio</button>
+        <button type="button" class="tab" id="tabJogos" data-tab="jogos" role="tab" aria-selected="false"><i data-lucide="gamepad-2"></i> Jogos</button>
       </div>
     </div>
 
@@ -592,8 +594,6 @@
         </div>
         <p class="tv-note">Seus outros apps — abrem fora do Cinema do Drive, em uma nova aba, sem embutir nada aqui dentro.</p>
         <div class="tv-grid" aria-label="Meus apps">
-          <a class="tv-card" href="https://detiillimichel-max.github.io/PWA-Musica_Jamendo/?v5.9" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="music"></i></span><span><span class="tv-t">OIO Música — Jamendo</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
-          <a class="tv-card" href="https://detiillimichel-max.github.io/AUDIUS-SOM/?v1.3.6.3" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="headphones"></i></span><span><span class="tv-t">AUDIUS-SOM</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
           <a class="tv-card" href="https://telegrafo-chat.vercel.app/?v1.8.9" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="message-circle"></i></span><span><span class="tv-t">Telégrafo Chat</span><br><span class="tv-s">Chat · Abre em nova aba</span></span></a>
         </div>
       </section>
@@ -637,7 +637,7 @@
           <h2 id="radioTitle"><i data-lucide="radio"></i> Rádio ao vivo</h2>
           <span class="count" id="radioCount"></span>
         </div>
-        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, toque em “Site oficial” na barra do player para ouvir no site dela. A Rádio Bandeirantes abre direto no site oficial dela ao tocar no cartão. A Antena 1 abre no site oficial dela.</p>
+        <p class="tv-note">Rádios públicas oficiais, só áudio. Toque numa rádio para ouvir — o som continua tocando enquanto você navega no app, até com a tela do player fechada. Se uma rádio não abrir aqui, toque em “Site oficial” na barra do player para ouvir no site dela. A Rádio Bandeirantes abre direto no site oficial dela ao tocar no cartão. A Antena 1 abre no site oficial dela. A Rádio América abre no site/app dela em nova aba.</p>
         <div class="search-row" style="margin-bottom:10px;">
           <div class="search-wrap">
             <input type="search" id="radioSearchInput" placeholder="Buscar rádio… ex.: MEC, Nacional, Senado" aria-label="Buscar rádio" />
@@ -649,7 +649,76 @@
           <b>Nenhuma rádio encontrada</b>
           <span>Tente só uma parte do nome ou limpe o filtro de categoria.</span>
         </div>
+        <div class="section-head" style="margin-top:18px;">
+          <h3 style="font-family:'Oswald',sans-serif;font-size:1.15rem;font-weight:600;margin:0;"><i data-lucide="music"></i> Rádio &amp; Música</h3>
+          <span class="count">Abrem em nova aba</span>
+        </div>
+        <p class="tv-note">Música em nova aba, fora do Cinema do Drive — sem embutir nada aqui dentro.</p>
+        <div class="tv-grid" aria-label="Rádio e Música">
+          <a class="tv-card" href="https://detiillimichel-max.github.io/PWA-Musica_Jamendo/?v5.9" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="music"></i></span><span><span class="tv-t">OIO Música — Jamendo</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/AUDIUS-SOM/?v1.3.6.3" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="headphones"></i></span><span><span class="tv-t">AUDIUS-SOM</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
+        </div>
         <p class="tv-note" style="margin-top:14px;">Quer ouvir também pelo streaming da Band? Abra o <a href="https://bandplay.com/" target="_blank" rel="noopener">BandPlay</a> — é um link separado, fora do cartão da Rádio Bandeirantes.</p>
+      </section>
+      <section id="gamesSection" aria-labelledby="gamesTitle" hidden>
+        <div class="section-head">
+          <h2 id="gamesTitle"><i data-lucide="gamepad-2"></i> Jogos</h2>
+          <span class="count">51 jogos</span>
+        </div>
+        <p class="tv-note">Seus jogos — tocam fora do Cinema do Drive, em uma nova aba, sem embutir nada aqui dentro.</p>
+        <div class="tv-grid" aria-label="Jogos">
+          <a class="tv-card" href="https://detiillimichel-max.github.io/suko-de-fruta/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Suco de Fruta</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/hist-rias-biblicas/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Histórias Bíblicas</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/palavra-da-biblia/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Palavra da Bíblia</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/show-b-blico/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Show Bíblico</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/trilhasb-blicas/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Trilhas Bíblicas</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/bubble-shooter/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Bubble Shooter</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/bubble-mini-/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Bubble Mini</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/vaga-livre-/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Vaga Livre</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/quebra-cabe-a-/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Quebra-Cabeça</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/parafuso-legal/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Parafuso Legal</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/encaixa-pe-as/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Encaixa Peças</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/tubo-becker/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Tubo Becker</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/liga-palavras/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Liga Palavras</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/letroso-cross/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Letroso Cross</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/trilha-serpentina-numerada/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Trilha Serpentina Numerada</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/tabuleiro-jogos/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Tabuleiro de Jogos</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/tabuleiro-move/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Tabuleiro Move</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/ache-a-diferente/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Ache a Diferente</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/figurinhas-game/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Figurinhas Game</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/memoria-emojs/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Memória Emojis</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/labirinto-premiado/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Labirinto Premiado</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Capchajogos-depp/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Capcha Jogos Depp</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/labirinto-divertido/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Labirinto Divertido</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/calculadora-ninja/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Calculadora Ninja</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/dama-xadres/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Dama e Xadrez</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Raiz-truco/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Raiz Truco</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/ARCADE-HUB/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Arcade Hub</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/asteroide-no-espaco/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Asteroide no Espaço</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Mariu-cidade/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Mariu Cidade</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Nota-Adesiva-Corrida/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Nota Adesiva Corrida</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Snake-Neon/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Snake Neon</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/1Captch-Game/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Captch Game 1</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Jogo-crinca-velha/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Jogo Crinca Velha</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Jogo-da-velha/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Jogo da Velha</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Corrida-de-Carrinho/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Corrida de Carrinho</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Doodle-Pulo/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Doodle Pulo</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/AdivinhaEmoji/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Adivinha Emoji</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/central-jogos/elo-palavras/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Elo Palavras</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Jogos-Sonnet-Jogos/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Jogos Sonnet</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Grow-Charada/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Grow Charada</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Soletrando-jogos/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Soletrando Jogos</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/captcha-game/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Captcha Game</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Domina/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Domina</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Quiz-Master/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Quiz Master</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Charada-deep-game/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Charada Deep Game</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/jogo-dino/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Jogo do Dino</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Aventura-jogos/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Aventura Jogos</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Jogo-dos-7-Erros/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Jogo dos 7 Erros</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Soletrando-jogos-/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Soletrando Jogos 2</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/Domin--classico-/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Dominó Clássico</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://quiz-pergunta.vercel.app" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="gamepad-2"></i></span><span><span class="tv-t">Quiz Pergunta</span><br><span class="tv-s">Jogo · Abre em nova aba</span></span></a>
+        </div>
       </section>
     </main>
 
@@ -659,6 +728,7 @@
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
         <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
+        <span>Aba <b>Jogos</b>: jogos que abrem em nova aba — toque em “Jogos” na navegação inferior.</span>
         <span>Aba <b>TV</b>: 11.480 canais ao vivo no catálogo — toque em um canal para assistir; se o stream estiver fora do ar, o vídeo não abre e o app avisa. No topo da aba TV ficam os <b>Canais públicos</b> (TV Cultura, TV Brasil, TV Senado, TV Câmara, TV Justiça, TV Escola, Canal Saúde e SescTV), com transmissão oficial no YouTube.</span>
       </div>
     </footer>
@@ -748,7 +818,7 @@
         <button type="button" class="bnav-item" id="bnavTv" aria-label="TV"><i data-lucide="tv"></i><span>TV</span></button>
         <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><span class="plus-h" aria-hidden="true"></span><span class="plus-v" aria-hidden="true"></span></button>
         <button type="button" class="bnav-item" id="bnavRadio" aria-label="Rádio"><i data-lucide="radio"></i><span>Rádio</span></button>
-        <button type="button" class="bnav-item" id="bnavInstall" aria-label="Instalar app"><i data-lucide="download"></i><span>Instalar</span></button>
+        <button type="button" class="bnav-item" id="bnavJogos" aria-label="Jogos"><i data-lucide="gamepad-2"></i><span>Jogos</span></button>
       </div>
     </nav>
 
@@ -1017,7 +1087,7 @@
         return !!state.q || state.genre !== "Todos" || state.extra !== "todos";
       }
       function render() {
-        if (document.body.classList.contains("show-tv")) return;
+        if (document.body.classList.contains("show-tv") || document.body.classList.contains("show-radio") || document.body.classList.contains("show-jogos")) return;
         currentList = sorted(MOVIES.filter(matches));
         var shown = currentList.slice(0, state.visible);
         grid.innerHTML = shown.map(cardHTML).join("");
@@ -1035,9 +1105,11 @@
         var sagaSec = document.getElementById("sagaSection");
         var rowsSec = document.getElementById("rowsSection");
         var appsSec = document.getElementById("appsSection");
+        var gamesSec = document.getElementById("gamesSection");
         if (sagaSec) sagaSec.hidden = filtering;
         if (rowsSec) rowsSec.hidden = filtering;
         if (appsSec) appsSec.hidden = filtering;
+        if (gamesSec) gamesSec.hidden = true;
         var catTitle = document.getElementById("catalogTitle");
         if (catTitle) catTitle.textContent = filtering ? "Resultados da busca" : "Biblioteca";
         var status = document.getElementById("searchStatus");
@@ -1642,28 +1714,35 @@
       function switchTab(name) {
         var isTv = name === "tv";
         var isRadio = name === "radio";
-        var isFilmes = !isTv && !isRadio;
+        var isJogos = name === "jogos";
+        var isFilmes = !isTv && !isRadio && !isJogos;
         document.body.classList.toggle("show-tv", isTv);
         document.body.classList.toggle("show-radio", isRadio);
+        document.body.classList.toggle("show-jogos", isJogos);
         document.getElementById("tabFilmes").classList.toggle("active", isFilmes);
         document.getElementById("tabTv").classList.toggle("active", isTv);
         document.getElementById("tabRadio").classList.toggle("active", isRadio);
+        document.getElementById("tabJogos").classList.toggle("active", isJogos);
         document.getElementById("tabFilmes").setAttribute("aria-selected", String(isFilmes));
         document.getElementById("tabTv").setAttribute("aria-selected", String(isTv));
         document.getElementById("tabRadio").setAttribute("aria-selected", String(isRadio));
+        document.getElementById("tabJogos").setAttribute("aria-selected", String(isJogos));
         var bnF = document.getElementById("bnavFilmes");
         if (bnF) bnF.classList.toggle("active", isFilmes);
         var bnT = document.getElementById("bnavTv");
         if (bnT) bnT.classList.toggle("active", isTv);
         var bnR = document.getElementById("bnavRadio");
         if (bnR) bnR.classList.toggle("active", isRadio);
+        var bnJ = document.getElementById("bnavJogos");
+        if (bnJ) bnJ.classList.toggle("active", isJogos);
         document.getElementById("sagaSection").hidden = !isFilmes;
         document.getElementById("rowsSection").hidden = !isFilmes;
         document.getElementById("catalogSection").hidden = !isFilmes;
         document.getElementById("appsSection").hidden = !isFilmes;
         document.getElementById("tvSection").hidden = !isTv;
         document.getElementById("radioSection").hidden = !isRadio;
-        if (isTv) { fetchTv(); fetchPub(); } else if (isRadio) { fetchRadio(); } else { render(); }
+        document.getElementById("gamesSection").hidden = !isJogos;
+        if (isTv) { fetchTv(); fetchPub(); } else if (isRadio) { fetchRadio(); } else if (!isJogos) { render(); }
         tvIcons();
       }
       function stopTv() {
@@ -1699,14 +1778,15 @@
       document.getElementById("tabFilmes").addEventListener("click", function () { switchTab("filmes"); });
       document.getElementById("tabTv").addEventListener("click", function () { switchTab("tv"); });
       document.getElementById("tabRadio").addEventListener("click", function () { switchTab("radio"); });
+      document.getElementById("tabJogos").addEventListener("click", function () { switchTab("jogos"); });
       /* Navegação inferior (estilo OIO): troca de aba de verdade; o botão
-         central laranja abre o sorteador de filme e "Instalar" reusa o
-         botão de instalação do topo. */
+         central laranja abre o sorteador de filme; "Jogos" abre a aba de
+         jogos e o botão "Instalar app" do topo continua existindo. */
       document.getElementById("bnavFilmes").addEventListener("click", function () { switchTab("filmes"); });
       document.getElementById("bnavTv").addEventListener("click", function () { switchTab("tv"); });
       document.getElementById("bnavRadio").addEventListener("click", function () { switchTab("radio"); });
+      document.getElementById("bnavJogos").addEventListener("click", function () { switchTab("jogos"); });
       document.getElementById("bnavSurprise").addEventListener("click", function () { document.getElementById("surpriseBtn").click(); });
-      document.getElementById("bnavInstall").addEventListener("click", function () { document.getElementById("installBtn").click(); });
       if (window.lucide && lucide.createIcons) lucide.createIcons();
       document.getElementById("radioSearchInput").addEventListener("input", function (ev) {
         radioState.q = ev.target.value.trim(); renderRadio();
