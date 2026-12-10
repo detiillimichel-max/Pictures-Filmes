@@ -1329,6 +1329,9 @@
         document.getElementById("cmtShare").href = telegrafoShareUrl(m);
         document.getElementById("cmtText").value = "";
         renderComments();
+        /* Idempotente: se a janela já estiver aberta (o clique passou por
+           mais de um tratamento), só atualiza o conteúdo, não reabre. */
+        if (commentsDialog.open) return;
         if (typeof commentsDialog.showModal === "function") commentsDialog.showModal();
         else commentsDialog.setAttribute("open", "");
       }
@@ -1445,10 +1448,22 @@
           refreshRow(i);
           return;
         }
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt) { openComments(parseInt(cmt.getAttribute("data-comment"), 10)); return; }
         var fav = ev.target.closest("[data-fav]");
         if (fav) { toggleFav(parseInt(fav.getAttribute("data-fav"), 10)); return; }
         var open = ev.target.closest("[data-open]");
         if (open) openDetail(parseInt(open.getAttribute("data-open"), 10));
+      });
+      /* Rede de segurança: o balãozinho funciona em qualquer lugar do app
+         onde aparecer (grade, carrosséis, saga), mesmo que o contêiner não
+         tenha tratamento próprio. Se a janela já estiver aberta (o contêiner
+         tratou o clique antes), não reabre. */
+      document.addEventListener("click", function (ev) {
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt && !commentsDialog.open) {
+          openComments(parseInt(cmt.getAttribute("data-comment"), 10));
+        }
       });
       document.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-track]");
