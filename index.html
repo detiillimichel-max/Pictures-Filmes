@@ -328,6 +328,24 @@
         display: grid; place-items: center; text-decoration: none;
       }
       .comment-btn svg { width: 20px; height: 20px; }
+      /* ---------- Janela de comentários (estilo Facebook) ---------- */
+      #commentsDialog { max-width: min(560px, calc(100vw - 28px)); }
+      .cmt-wrap { padding: 20px 20px 22px; }
+      .cmt-wrap h3 { font-family: "Oswald", sans-serif; font-size: 1.3rem; margin: 0 0 2px; line-height: 1.2; padding-right: 44px; }
+      .cmt-wrap .cmt-sub { color: var(--ink-faint); font-size: .88rem; margin: 0 0 14px; }
+      .cmt-list { display: grid; gap: 10px; margin: 0 0 16px; max-height: 40vh; overflow-y: auto; }
+      .cmt-item { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+      .cmt-item .cmt-who { font-weight: 700; font-size: .88rem; }
+      .cmt-item .cmt-who small { color: var(--ink-faint); font-weight: 400; margin-left: 6px; font-size: .78rem; }
+      .cmt-item p { margin: 4px 0 0; font-size: .95rem; line-height: 1.4; overflow-wrap: break-word; }
+      .cmt-empty { color: var(--ink-faint); font-size: .92rem; text-align: center; padding: 8px 0; }
+      .cmt-form { display: grid; gap: 8px; }
+      .cmt-form input, .cmt-form textarea {
+        width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink); padding: 10px 12px; font: inherit; font-size: .95rem;
+      }
+      .cmt-form textarea { min-height: 72px; resize: vertical; }
+      .cmt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .card .meta { padding: 0 2px; }
       .card .meta .name { font-weight: 600; font-size: .95rem; line-height: 1.3; margin: 0; }
       .card .meta .sub { color: var(--ink-faint); font-size: .82rem; margin: 2px 0 0; }
@@ -746,6 +764,23 @@
       <div class="modal-body" id="modalBody"></div>
     </dialog>
 
+    <dialog id="commentsDialog" aria-labelledby="cmtTitle">
+      <button class="modal-close" id="cmtClose" type="button" aria-label="Fechar comentários">✕</button>
+      <div class="cmt-wrap">
+        <h3 id="cmtTitle">Comentários</h3>
+        <p class="cmt-sub" id="cmtCount"></p>
+        <div class="cmt-list" id="cmtList"></div>
+        <form class="cmt-form" id="cmtForm">
+          <input type="text" id="cmtName" maxlength="60" placeholder="Seu nome (opcional)" autocomplete="name">
+          <textarea id="cmtText" maxlength="500" placeholder="Escreva um comentário..." required></textarea>
+          <div class="cmt-actions">
+            <button type="submit" class="btn btn-primary">Enviar comentário</button>
+            <a class="btn btn-line" id="cmtShare" href="https://telegrafo-chat.vercel.app/" target="_blank" rel="noopener">💬 Compartilhar no Telégrafo</a>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
     <dialog id="playerDialog" class="player" aria-labelledby="playerTitle">
       <button class="modal-close" id="playerClose" type="button" aria-label="Fechar player">✕</button>
       <div class="player-shell">
@@ -1095,9 +1130,9 @@
             '<button type="button" class="fav-btn" data-fav="' + m.id + '" aria-pressed="' + inList + '" aria-label="' + (inList ? "Remover de" : "Adicionar a") + ' minha lista: ' + esc(m.t) + '">' +
               '<svg viewBox="0 0 24 24" fill="' + (inList ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.8-9C.6 8.9 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.9 3.5 7-2.3 4.4-9.9 9-9.9 9z" transform="scale(.92) translate(1,1)"/></svg>' +
             "</button>" +
-            '<a class="comment-btn" href="' + esc(telegrafoShareUrl(m)) + '" target="_blank" rel="noopener" aria-label="Compartilhar no Telégrafo: ' + esc(m.t) + '">' +
+            '<button type="button" class="comment-btn" data-comment="' + m.id + '" aria-label="Ver comentários de ' + esc(m.t) + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>' +
-            "</a>" +
+            "</button>" +
           "</div>" +
           '<div class="meta"><p class="name">' + esc(m.t) + '</p><p class="sub">' + esc(sub.join(" · ")) + "</p>" +
           (tags ? '<div class="tags">' + tags + "</div>" : "") + "</div>" +
@@ -1173,6 +1208,10 @@
       });
 
       grid.addEventListener("click", function (ev) {
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt) { openComments(parseInt(cmt.getAttribute("data-comment"), 10)); return; }
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt) { openComments(parseInt(cmt.getAttribute("data-comment"), 10)); return; }
         var fav = ev.target.closest("[data-fav]");
         if (fav) { toggleFav(parseInt(fav.getAttribute("data-fav"), 10)); return; }
         var open = ev.target.closest("[data-open]");
@@ -1247,6 +1286,73 @@
       }
       document.getElementById("modalClose").addEventListener("click", function () { dialog.close(); });
       dialog.addEventListener("click", function (ev) { if (ev.target === dialog) dialog.close(); });
+
+      /* ----- Comentários: janela dentro do app (estilo Facebook) -----
+         Guardados no próprio celular (localStorage), por filme (chave shareId,
+         a mesma do link de compartilhar). O botão "Compartilhar no Telégrafo"
+         dentro da janela abre o Telégrafo em nova aba, com o link do filme. */
+      var commentsDialog = document.getElementById("commentsDialog");
+      var commentsIdx = null;
+      var CMT_KEY = "cinema-do-drive-comentarios-v1";
+      function loadAllComments() {
+        try { return JSON.parse(localStorage.getItem(CMT_KEY) || "{}") || {}; }
+        catch (e) { return {}; }
+      }
+      function saveAllComments(all) {
+        try { localStorage.setItem(CMT_KEY, JSON.stringify(all)); } catch (e) {}
+      }
+      function commentsFor(key) {
+        var all = loadAllComments();
+        return all[key] || [];
+      }
+      function renderComments() {
+        var m = MOVIES[commentsIdx];
+        var list = commentsFor(m.shareId);
+        var count = document.getElementById("cmtCount");
+        count.textContent = list.length === 0 ? "Nenhum comentário ainda — seja o primeiro!" :
+          list.length + (list.length === 1 ? " comentário" : " comentários");
+        var box = document.getElementById("cmtList");
+        if (list.length === 0) {
+          box.innerHTML = '<p class="cmt-empty">O que você achou deste título? Escreva abaixo.</p>';
+          return;
+        }
+        box.innerHTML = list.map(function (c) {
+          return '<div class="cmt-item"><span class="cmt-who">' + esc(c.name) +
+            '<small>' + esc(c.when) + '</small></span><p>' + esc(c.text) + '</p></div>';
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+      function openComments(idx) {
+        commentsIdx = idx;
+        var m = MOVIES[idx];
+        document.getElementById("cmtTitle").textContent = "Comentários — " + m.t;
+        document.getElementById("cmtShare").href = telegrafoShareUrl(m);
+        document.getElementById("cmtText").value = "";
+        renderComments();
+        if (typeof commentsDialog.showModal === "function") commentsDialog.showModal();
+        else commentsDialog.setAttribute("open", "");
+      }
+      document.getElementById("cmtForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (commentsIdx === null) return;
+        var m = MOVIES[commentsIdx];
+        var name = document.getElementById("cmtName").value.trim() || "Anônimo";
+        var text = document.getElementById("cmtText").value.trim();
+        if (!text) return;
+        var all = loadAllComments();
+        if (!all[m.shareId]) all[m.shareId] = [];
+        all[m.shareId].push({
+          name: name,
+          text: text,
+          when: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+        });
+        saveAllComments(all);
+        document.getElementById("cmtText").value = "";
+        renderComments();
+        showToast("Comentário enviado ✓");
+      });
+      document.getElementById("cmtClose").addEventListener("click", function () { commentsDialog.close(); });
+      commentsDialog.addEventListener("click", function (ev) { if (ev.target === commentsDialog) commentsDialog.close(); });
 
       /* ----- Search / sort / surprise ----- */
       document.getElementById("searchInput").addEventListener("input", function (ev) {
