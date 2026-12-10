@@ -209,6 +209,7 @@
       .bnav-item svg { width: 22px; height: 22px; }
       .bnav-item.active { color: var(--accent); background: rgba(232,147,58,.12); }
       .bnav-center {
+        position: relative;
         flex: none; width: 56px; height: 56px; margin: -24px 4px 0;
         border-radius: 999px; border: none;
         background: #e8933a; color: #fff;
@@ -216,10 +217,15 @@
         box-shadow: 0 10px 24px rgba(232,147,58,.45);
         appearance: none; -webkit-appearance: none; padding: 0;
       }
-      .bnav-center svg { width: 26px; height: 26px; display: block; }
-      /* "+" desenhado à mão em SVG inline (duas linhas brancas): não depende
-         de fonte nem do Lucide — o "+" em texto renderizava como pílula
-         branca no celular, sem o traço vertical. */
+      /* "+" em barras CSS puras (dois spans brancos): texto, SVG e Lucide
+         renderizavam como uma pílula branca no celular, sem o traço vertical. */
+      .bnav-center .plus-h, .bnav-center .plus-v {
+        position: absolute; left: 50%; top: 50%;
+        display: block; background: #fff; border-radius: 2px;
+        transform: translate(-50%, -50%); pointer-events: none;
+      }
+      .bnav-center .plus-h { width: 26px; height: 4px; }
+      .bnav-center .plus-v { width: 4px; height: 26px; }
 
       /* ---------- Layout ---------- */
       main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 120px; }
@@ -484,9 +490,12 @@
         position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 80px);
         background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px;
         font-weight: 600; font-size: .92rem; box-shadow: var(--shadow);
-        transition: transform .25s ease; z-index: 60; max-width: calc(100vw - 32px); text-align: center;
+        transition: transform .25s ease, opacity .25s ease, visibility .25s; z-index: 60; max-width: calc(100vw - 32px); text-align: center;
+        /* Escondido de verdade: antes o toast vazio só descia 80px e caía
+           em cima do botão central "+", parecendo um borrão branco oval. */
+        opacity: 0; visibility: hidden; pointer-events: none;
       }
-      .toast.show { transform: translate(-50%, 0); }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .poster, .toast, .player-stage { transition: none; }
@@ -737,7 +746,7 @@
       <div class="bnav-inner">
         <button type="button" class="bnav-item active" id="bnavFilmes" aria-label="Filmes"><i data-lucide="film"></i><span>Filmes</span></button>
         <button type="button" class="bnav-item" id="bnavTv" aria-label="TV"><i data-lucide="tv"></i><span>TV</span></button>
-        <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><line x1="13" y1="5" x2="13" y2="21" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="5" y1="13" x2="21" y2="13" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><span class="plus-h" aria-hidden="true"></span><span class="plus-v" aria-hidden="true"></span></button>
         <button type="button" class="bnav-item" id="bnavRadio" aria-label="Rádio"><i data-lucide="radio"></i><span>Rádio</span></button>
         <button type="button" class="bnav-item" id="bnavInstall" aria-label="Instalar app"><i data-lucide="download"></i><span>Instalar</span></button>
       </div>
