@@ -18,42 +18,42 @@
     <title>Cinema do Drive — App de Filmes</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f4f1ea;
-        --bg-raise: #fffdf8;
-        --bg-sink: #e9e4d8;
-        --ink: #1c1a16;
-        --ink-soft: #55503f;
-        --ink-faint: #8a8371;
-        --line: #d8d1bf;
-        --accent: #b3540e;
-        --accent-strong: #93430a;
-        --accent-ink: #ffffff;
-        --gold: #c9920e;
-        --chip-bg: #ece7da;
-        --chip-on: #1c1a16;
-        --chip-on-ink: #f7f3e9;
-        --shadow: 0 10px 30px rgba(28, 26, 22, .14);
+        color-scheme: dark;
+        --bg: #0e1626;
+        --bg-raise: #1a2338;
+        --bg-sink: #0a1120;
+        --ink: #f5f1e8;
+        --ink-soft: #c7cdd9;
+        --ink-faint: #8b93a7;
+        --line: rgba(255,255,255,.09);
+        --accent: #e8933a;
+        --accent-strong: #f5a854;
+        --accent-ink: #1c1305;
+        --gold: #e8c87a;
+        --chip-bg: #232f4a;
+        --chip-on: #e8933a;
+        --chip-on-ink: #1c1305;
+        --shadow: 0 12px 34px rgba(0, 0, 0, .5);
         --hero-ink: #f7f1e3;
-        --radius: 14px;
+        --radius: 16px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #12100d;
-          --bg-raise: #1d1a15;
-          --bg-sink: #0b0a08;
-          --ink: #f2ecdd;
-          --ink-soft: #c9c0ab;
-          --ink-faint: #8f8672;
-          --line: #373126;
+          --bg: #0e1626;
+          --bg-raise: #1a2338;
+          --bg-sink: #0a1120;
+          --ink: #f5f1e8;
+          --ink-soft: #c7cdd9;
+          --ink-faint: #8b93a7;
+          --line: rgba(255,255,255,.09);
           --accent: #e8933a;
           --accent-strong: #f5a854;
           --accent-ink: #1c1305;
-          --gold: #e3b341;
-          --chip-bg: #262218;
+          --gold: #e8c87a;
+          --chip-bg: #232f4a;
           --chip-on: #e8933a;
           --chip-on-ink: #1c1305;
           --shadow: 0 12px 34px rgba(0, 0, 0, .5);
@@ -63,7 +63,12 @@
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        background: var(--bg);
+        background:
+          radial-gradient(ellipse 80% 60% at 15% 0%, rgba(88, 80, 180, .28), transparent 60%),
+          radial-gradient(ellipse 70% 50% at 90% 20%, rgba(232, 147, 58, .14), transparent 60%),
+          radial-gradient(ellipse 90% 70% at 50% 100%, rgba(48, 64, 120, .35), transparent 60%),
+          var(--bg);
+        background-attachment: fixed;
         color: var(--ink);
         font-family: "Archivo", system-ui, sans-serif;
         font-size: 16px;
@@ -75,7 +80,9 @@
       :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
       /* ---------- Barra de ações (compacta, no lugar do hero) ---------- */
-      .topbar { background: var(--bg); border-bottom: 1px solid var(--line); }
+      .topbar { background: rgba(14, 22, 38, .88); backdrop-filter: blur(20px) saturate(160%); border-bottom: 1px solid rgba(255,255,255,.08); }
+      .brand { display: inline-flex; align-items: center; gap: 8px; font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; margin-right: 6px; }
+      .brand svg { width: 20px; height: 20px; color: var(--accent); }
       .topbar-inner {
         max-width: 1120px; margin: 0 auto;
         padding: 10px 20px;
@@ -141,7 +148,8 @@
       .chip[aria-pressed="true"] .n { color: inherit; opacity: .75; }
 
       /* ---------- Abas Filmes / TV ---------- */
-      .tabs { background: var(--bg); border-bottom: 1px solid var(--line); }
+      /* Abas do topo escondidas: a navegação inferior (estilo OIO) assume a troca de abas. */
+      .tabs { display: none; }
       .tabs-inner { max-width: 1120px; margin: 0 auto; padding: 10px 20px 0; display: flex; gap: 8px; }
       .tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 2.75rem;
         border: 1px solid transparent; border-bottom: none; border-radius: 12px 12px 0 0;
@@ -166,7 +174,7 @@
       .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
       .tv-error { color: #ffb4a2; font-size: .92rem; margin: 10px 0 0; }
       body.show-radio .toolbar { display: none; }
-      .radio-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--card, #17130c); border-top: 2px solid var(--accent, #e8933a); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; box-shadow: 0 -4px 18px rgba(0,0,0,.45); }
+      .radio-bar { position: fixed; left: 0; right: 0; bottom: 84px; z-index: 60; background: var(--card, #17130c); border-top: 2px solid var(--accent, #e8933a); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; box-shadow: 0 -4px 18px rgba(0,0,0,.45); }
       /* A barra só aparece quando uma rádio está tocando: sem esta regra o
          display:flex acima anulava o atributo hidden e a barra aparecia
          vazia na abertura do app — e nem o botão Parar conseguia escondê-la. */
@@ -178,15 +186,46 @@
       .radio-bar audio { flex: 1; min-width: 0; height: 40px; }
       .radio-bar .rb-stop { flex: none; }
 
+      /* ---------- Navegação inferior (estilo OIO: vidro fosco, ícones Lucide) ---------- */
+      .bnav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .bnav-inner {
+        margin: 0 auto; max-width: 640px;
+        display: flex; align-items: flex-end; justify-content: space-around;
+        background: rgba(26, 35, 56, .82);
+        backdrop-filter: blur(28px) saturate(180%);
+        border-top: 1px solid rgba(255,255,255,.12);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+        padding: 6px 8px 8px;
+      }
+      .bnav-item {
+        flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 6px 2px 4px; min-height: 0;
+        background: transparent; border: none; border-radius: 16px;
+        color: rgba(255,255,255,.45); font-size: .62rem; font-weight: 600; letter-spacing: .04em;
+      }
+      .bnav-item svg { width: 22px; height: 22px; }
+      .bnav-item.active { color: var(--accent); background: rgba(232,147,58,.12); }
+      .bnav-center {
+        flex: none; width: 56px; height: 56px; margin: -24px 4px 0;
+        border-radius: 999px; border: none;
+        background: #e8933a; color: #1c1305;
+        display: grid; place-items: center;
+        box-shadow: 0 10px 24px rgba(232,147,58,.45);
+      }
+      .bnav-center svg { width: 26px; height: 26px; }
+
       /* ---------- Layout ---------- */
-      main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 60px; }
+      main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 120px; }
       .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 0 14px; }
       .section-head:first-child { margin-top: 0; }
       .section-head h2 {
-        font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase;
-        letter-spacing: .03em; font-size: 1.35rem; margin: 0;
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        letter-spacing: -0.02em; font-size: 1.45rem; margin: 0;
       }
-      .section-head .count { color: var(--ink-faint); font-size: .9rem; white-space: nowrap; }
+      .section-head .count { color: var(--ink-faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
 
       /* ---------- Saga strip ---------- */
       .saga {
@@ -207,18 +246,23 @@
 
       /* ---------- Poster grid ---------- */
       .grid {
-        display: grid; gap: 18px 14px;
-        grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+        display: grid; gap: 16px 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      @media (max-width: 480px) { .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
       .card { display: flex; flex-direction: column; gap: 8px; }
       .poster {
-        position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden;
-        border: 1px solid rgba(0,0,0,.25);
+        position: relative; aspect-ratio: 2 / 3; border-radius: 16px; overflow: hidden;
+        border: 1px solid rgba(255,255,255,.1);
         box-shadow: var(--shadow);
         padding: 0; width: 100%; text-align: left; color: #fff;
         transition: transform .18s ease;
       }
+      .poster::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
+        background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
+        pointer-events: none;
+      }
+      .poster .ptitle, .poster .pyear, .poster .mono { z-index: 1; }
       .poster:hover { transform: translateY(-3px); }
       .poster .art { position: absolute; inset: 0; }
       .poster .frame-lines {
@@ -284,14 +328,14 @@
       .row-block:last-child { margin-bottom: 0; }
       .row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
       .row-head h3 {
-        font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase;
-        letter-spacing: .03em; font-size: 1.05rem; margin: 0;
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        letter-spacing: -0.02em; font-size: 1.15rem; margin: 0;
       }
       .row-head .rcount { color: var(--ink-faint); font-size: .85rem; font-weight: 500; text-transform: none; letter-spacing: 0; font-family: "Archivo", sans-serif; margin-left: 8px; }
 
       /* ---------- Player ---------- */
       dialog.player {
-        background: #14100b; color: #f7f1e3; border-color: #373126;
+        background: #101828; color: #f7f1e3; border-color: rgba(255,255,255,.12);
         max-width: min(920px, calc(100vw - 24px));
       }
       dialog.player::backdrop { background: rgba(5,4,2,.78); }
@@ -382,7 +426,7 @@
       dialog::backdrop { background: rgba(8,6,4,.62); }
       .modal-body { display: grid; grid-template-columns: 190px 1fr; gap: 20px; padding: 22px; }
       @media (max-width: 560px) { .modal-body { grid-template-columns: 130px 1fr; gap: 14px; padding: 16px; } }
-      .modal-poster { position: relative; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; color: #fff; box-shadow: var(--shadow); }
+      .modal-poster { position: relative; aspect-ratio: 2/3; border-radius: 16px; overflow: hidden; color: #fff; box-shadow: var(--shadow); }
       .modal-poster .art { position: absolute; inset: 0; }
       .modal-poster .mono {
         position: absolute; top: 14px; left: 0; right: 0; text-align: center;
@@ -410,13 +454,13 @@
 
       footer {
         border-top: 1px solid var(--line); margin-top: 10px;
-        padding: 22px 20px 34px; color: var(--ink-faint); font-size: .88rem;
+        padding: 22px 20px 120px; color: var(--ink-faint); font-size: .88rem;
       }
       footer .foot-inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 6px; }
       footer a { color: var(--accent); font-weight: 600; }
 
       .toast {
-        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 80px);
+        position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 80px);
         background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px;
         font-weight: 600; font-size: .92rem; box-shadow: var(--shadow);
         transition: transform .25s ease; z-index: 60; max-width: calc(100vw - 32px); text-align: center;
@@ -432,6 +476,7 @@
   <body>
     <div class="topbar">
       <div class="topbar-inner" aria-label="Ações rápidas">
+        <span class="brand"><i data-lucide="film"></i> Cinema do Drive</span>
         <button class="btn btn-primary" id="installBtn" type="button">📲 Instalar app</button>
         <button class="btn btn-ghost" id="surpriseBtn" type="button">🎲 Escolher um filme por mim</button>
         <button class="btn btn-ghost" id="heroPlayerBtn" type="button">▶ Tela do player</button>
@@ -488,20 +533,16 @@
 
       <section id="catalogSection" aria-labelledby="catalogTitle">
         <div class="section-head">
-          <h2 id="catalogTitle">Catálogo completo</h2>
+          <h2 id="catalogTitle">Biblioteca</h2>
           <span class="head-right">
             <span class="count" id="resultCount"></span>
-            <span class="car-nav">
-              <button type="button" class="car-btn" data-track="grid" data-dir="-1" aria-label="Rolar o catálogo para trás">‹</button>
-              <button type="button" class="car-btn" data-track="grid" data-dir="1" aria-label="Rolar o catálogo para frente">›</button>
-            </span>
           </span>
         </div>
         <div class="search-status" id="searchStatus" hidden>
           <span class="search-status-text" id="searchStatusText" role="status" aria-live="polite"></span>
           <button type="button" class="btn btn-line search-clear" id="clearFiltersBtn">✕ Limpar busca e filtros</button>
         </div>
-        <div class="carousel" id="grid" aria-label="Catálogo em carrossel"></div>
+        <div class="grid" id="grid" aria-label="Catálogo em grade"></div>
         <div class="load-wrap" id="loadWrap">
           <button type="button" class="btn btn-line" id="loadMoreBtn">Carregar mais títulos</button>
           <span class="info" id="loadMoreInfo"></span>
@@ -512,6 +553,18 @@
           <div style="margin-top:14px;">
             <button type="button" class="btn btn-line" id="emptyClearBtn">Limpar busca e ver o catálogo inteiro</button>
           </div>
+        </div>
+      </section>
+      <section id="appsSection" aria-labelledby="appsTitle">
+        <div class="section-head">
+          <h2 id="appsTitle">Meus apps</h2>
+          <span class="count">Abrem em nova aba</span>
+        </div>
+        <p class="tv-note">Seus outros apps — abrem fora do Cinema do Drive, em uma nova aba, sem embutir nada aqui dentro.</p>
+        <div class="tv-grid" aria-label="Meus apps">
+          <a class="tv-card" href="https://detiillimichel-max.github.io/PWA-Musica_Jamendo/?v5.9" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="music"></i></span><span><span class="tv-t">OIO Música — Jamendo</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://detiillimichel-max.github.io/AUDIUS-SOM/?v1.3.6.3" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="headphones"></i></span><span><span class="tv-t">AUDIUS-SOM</span><br><span class="tv-s">Música · Abre em nova aba</span></span></a>
+          <a class="tv-card" href="https://telegrafo-chat.vercel.app/?v1.8.9" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="tv-ic"><i data-lucide="message-circle"></i></span><span><span class="tv-t">Telégrafo Chat</span><br><span class="tv-s">Chat · Abre em nova aba</span></span></a>
         </div>
       </section>
       <section id="tvSection" aria-labelledby="tvTitle" hidden>
@@ -572,7 +625,7 @@
 
     <footer>
       <div class="foot-inner">
-        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 022, filmes-drive-2 e do catálogo Drive/OIO — 2.286 títulos únicos, já sem duplicados.</span>
+        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 022, filmes-drive-2 e do catálogo Drive/OIO — 2.383 títulos únicos, já sem duplicados.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
         <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
@@ -658,6 +711,16 @@
       <a class="pbtn" id="radioSiteLink" href="#" target="_blank" rel="noopener" hidden>Site oficial</a>
       <button type="button" class="pbtn rb-stop" id="radioStopBtn">■ Parar</button>
     </div>
+
+    <nav class="bnav" aria-label="Navegação principal">
+      <div class="bnav-inner">
+        <button type="button" class="bnav-item active" id="bnavFilmes" aria-label="Filmes"><i data-lucide="film"></i><span>Filmes</span></button>
+        <button type="button" class="bnav-item" id="bnavTv" aria-label="TV"><i data-lucide="tv"></i><span>TV</span></button>
+        <button type="button" class="bnav-center" id="bnavSurprise" aria-label="Escolher um filme por mim"><i data-lucide="dices"></i></button>
+        <button type="button" class="bnav-item" id="bnavRadio" aria-label="Rádio"><i data-lucide="radio"></i><span>Rádio</span></button>
+        <button type="button" class="bnav-item" id="bnavInstall" aria-label="Instalar app"><i data-lucide="download"></i><span>Instalar</span></button>
+      </div>
+    </nav>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -927,10 +990,12 @@
         var filtering = isFiltering();
         var sagaSec = document.getElementById("sagaSection");
         var rowsSec = document.getElementById("rowsSection");
+        var appsSec = document.getElementById("appsSection");
         if (sagaSec) sagaSec.hidden = filtering;
         if (rowsSec) rowsSec.hidden = filtering;
+        if (appsSec) appsSec.hidden = filtering;
         var catTitle = document.getElementById("catalogTitle");
-        if (catTitle) catTitle.textContent = filtering ? "Resultados da busca" : "Catálogo completo";
+        if (catTitle) catTitle.textContent = filtering ? "Resultados da busca" : "Biblioteca";
         var status = document.getElementById("searchStatus");
         var statusText = document.getElementById("searchStatusText");
         if (status && statusText) {
@@ -1541,9 +1606,16 @@
         document.getElementById("tabFilmes").setAttribute("aria-selected", String(isFilmes));
         document.getElementById("tabTv").setAttribute("aria-selected", String(isTv));
         document.getElementById("tabRadio").setAttribute("aria-selected", String(isRadio));
+        var bnF = document.getElementById("bnavFilmes");
+        if (bnF) bnF.classList.toggle("active", isFilmes);
+        var bnT = document.getElementById("bnavTv");
+        if (bnT) bnT.classList.toggle("active", isTv);
+        var bnR = document.getElementById("bnavRadio");
+        if (bnR) bnR.classList.toggle("active", isRadio);
         document.getElementById("sagaSection").hidden = !isFilmes;
         document.getElementById("rowsSection").hidden = !isFilmes;
         document.getElementById("catalogSection").hidden = !isFilmes;
+        document.getElementById("appsSection").hidden = !isFilmes;
         document.getElementById("tvSection").hidden = !isTv;
         document.getElementById("radioSection").hidden = !isRadio;
         if (isTv) { fetchTv(); fetchPub(); } else if (isRadio) { fetchRadio(); } else { render(); }
@@ -1582,6 +1654,15 @@
       document.getElementById("tabFilmes").addEventListener("click", function () { switchTab("filmes"); });
       document.getElementById("tabTv").addEventListener("click", function () { switchTab("tv"); });
       document.getElementById("tabRadio").addEventListener("click", function () { switchTab("radio"); });
+      /* Navegação inferior (estilo OIO): troca de aba de verdade; o botão
+         central laranja abre o sorteador de filme e "Instalar" reusa o
+         botão de instalação do topo. */
+      document.getElementById("bnavFilmes").addEventListener("click", function () { switchTab("filmes"); });
+      document.getElementById("bnavTv").addEventListener("click", function () { switchTab("tv"); });
+      document.getElementById("bnavRadio").addEventListener("click", function () { switchTab("radio"); });
+      document.getElementById("bnavSurprise").addEventListener("click", function () { document.getElementById("surpriseBtn").click(); });
+      document.getElementById("bnavInstall").addEventListener("click", function () { document.getElementById("installBtn").click(); });
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
       document.getElementById("radioSearchInput").addEventListener("input", function (ev) {
         radioState.q = ev.target.value.trim(); renderRadio();
       });
