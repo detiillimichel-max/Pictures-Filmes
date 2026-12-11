@@ -941,10 +941,12 @@
          Episódios/temporadas da mesma série viram UM card na grade e nos
          carrosséis; ao abrir, o player mostra a lista de episódios embaixo
          e tocar num episódio troca o vídeo no mesmo player.
-         Conservador: só agrupa com 3+ títulos e marcador claro de série
-         (temporada, episódio, S01E01, 1x1, prefixo conhecido). Sequências
-         de filmes (Hellraiser 1-11, Enola Holmes, 007) não têm marcador e
-         continuam como cards individuais. */
+         Agrupa com 2+ títulos e marcador claro de série/desenho
+         (temporada, episódio, S01E01, 1x1, EPnnn, prefixo conhecido).
+         Sequências de filmes (Hellraiser 1-11, Enola Holmes, 007) não têm
+         marcador e continuam como cards individuais. Títulos genéricos sem
+         nome da série ("Episódio 1", "01 - ...", "T01E01 - ...") não
+         agrupam, para não misturar séries diferentes. */
       var SEASON_WORDS = { primeira: 1, segunda: 2, terceira: 3, quarta: 4, quinta: 5, sexta: 6, setima: 7, oitava: 8, nona: 9, decima: 10 };
       function cleanBase(b) {
         return b.replace(/^(a\s+)?s[ée]rie\s+/i, "").replace(/[\s—-]+$/, "").trim();
@@ -963,6 +965,22 @@
           var el = t.replace(/^Entre Eras\s+—\s+/, "");
           return { base: "Entre Eras", label: el, sort: /1ª Temporada/.test(el) ? -1 : 0 };
         }
+        /* Desenhos do catálogo Drive/OIO com padrão próprio de episódio.
+           EP000–EP196 é a coleção contínua do Pica Pau; os demais têm o
+           nome da série no título. Só tipo episódio, nunca filme. */
+        if (m.type === "episodio") {
+          mm = t.match(/^EP(\d+)\s*-?\s*(.+)$/i);
+          if (mm) return { base: "Pica Pau", label: "EP" + mm[1] + " - " + mm[2], sort: parseInt(mm[1], 10) };
+          mm = t.match(/^Os Sete Monstrinhos\s*-\s*EP(\d+)\b\s*(.*)$/i);
+          if (mm) return { base: "Os Sete Monstrinhos", label: "Episódio " + parseInt(mm[1], 10), sort: parseInt(mm[1], 10) };
+          mm = t.match(/^Angel Beats!\s*(\d+)\b\s*(?:-\s*)?(.*)$/i);
+          if (mm) return { base: "Angel Beats", label: "Episódio " + parseInt(mm[1], 10) + (mm[2] ? " - " + mm[2] : ""), sort: parseInt(mm[1], 10) };
+          mm = t.match(/^(?:O Show da\s+)?Luluzinha\s+(.+)$/i);
+          if (mm) return { base: "Luluzinha", label: mm[1], sort: 0 };
+          mm = t.match(/^(\d+)\s+(.+?)Totally Spies\s*$/i);
+          if (mm) return { base: "Totally Spies", label: mm[1] + " - " + mm[2].trim(), sort: parseInt(mm[1], 10) };
+          if (/PATETA/i.test(t)) return { base: "Pateta", label: t, sort: 0 };
+        }
         mm = t.match(/^(.+?)[\s—-]+S(\d+)E(\d+)([a-z])?(?:E\d+)*\b\s*(.*)$/i);
         if (mm) return { base: cleanBase(mm[1]), label: "T" + parseInt(mm[2], 10) + ":E" + parseInt(mm[3], 10) + (mm[4] || "") + (mm[5] ? " " + mm[5] : ""), sort: parseInt(mm[2], 10) * 1000 + parseInt(mm[3], 10) };
         mm = t.match(/^(.+?)[\s—-]+T(\d+):E(\d+)\s*(.*)$/i);
@@ -971,6 +989,8 @@
         if (mm && m.type !== "filme") return { base: cleanBase(mm[1]), label: mm[2] + "x" + mm[3] + (mm[4] ? " " + mm[4] : ""), sort: parseInt(mm[2], 10) * 1000 + parseInt(mm[3], 10) };
         mm = t.match(/^(.+?)[\s—-]+temporadas?\s+(\d+)\s+e\s+(\d+)\s*$/i);
         if (mm) return { base: cleanBase(mm[1]), label: "Temporadas " + mm[2] + " e " + mm[3], sort: parseInt(mm[2], 10) * 1000 };
+        mm = t.match(/^(.+?[^\d\s])[\s—-]+temporadas\s*$/i);
+        if (mm && m.type !== "filme") return { base: cleanBase(mm[1]), label: "Temporadas", sort: 0 };
         mm = t.match(/^(.+?)[\s—-]+(?:temporada\s*(\d+)|(\d+)\s*[ªa]?\s*temporadas?|(primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona|d[ée]cima)\s+temporada)\s*$/i);
         if (mm) {
           var sn = mm[2] || mm[3] || SEASON_WORDS[normStr(mm[4] || "")] || 0;
@@ -997,9 +1017,22 @@
           m._parse = p; m._gkey = key;
           (cand[key] = cand[key] || []).push(m);
         });
+        /* Par série + temporada: "Origem" + "Origem 10 Temporadas",
+           "O mostro do pantano" + "O Mostro do Pantano 1 Temporada".
+           Só quando há 1 título com marcador — em grupos já formados o
+           card com o nome da série continua escondido, sem virar episódio
+           (Chapolin segue com 146, Xena com 5). */
+        MOVIES.forEach(function (m) {
+          if (m._parse || m.type !== "serie") return;
+          var key = normStr(m.t).replace(/[^a-z0-9]+/g, " ").trim();
+          if (cand[key] && cand[key].length === 1) {
+            m._parse = { base: m.t, label: m.t, sort: -1 }; m._gkey = key;
+            cand[key].push(m);
+          }
+        });
         Object.keys(cand).forEach(function (key) {
           var eps = cand[key];
-          if (eps.length < 3) { eps.forEach(function (m) { delete m._parse; delete m._gkey; }); return; }
+          if (eps.length < 2 || /^(episodio|temporada|temporadas|ep|serie)$/.test(key)) { eps.forEach(function (m) { delete m._parse; delete m._gkey; }); return; }
           eps.sort(function (a, b) {
             return (a._parse.sort - b._parse.sort) || a._parse.label.localeCompare(b._parse.label, "pt-BR", { numeric: true });
           });
