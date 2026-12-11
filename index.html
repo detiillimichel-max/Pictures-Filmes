@@ -61,6 +61,9 @@
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
+      body { overflow-x: clip; max-width: 100%; }
+      img, video, iframe { max-width: 100%; }
+      section[id] { scroll-margin-top: 232px; }
       body {
         margin: 0;
         background:
@@ -112,8 +115,8 @@
         border-bottom: 1px solid var(--line);
       }
       .toolbar-inner { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: grid; gap: 10px; }
-      .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
-      .search-wrap { flex: 1 1 240px; position: relative; }
+      .search-row { display: flex; gap: 8px; flex-wrap: nowrap; }
+      .search-wrap { flex: 1 1 170px; min-width: 0; position: relative; }
       .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); pointer-events: none; }
       .search-wrap input {
         width: 100%; padding: 10px 14px 10px 40px;
@@ -121,7 +124,9 @@
         background: var(--bg-raise); color: var(--ink); font: inherit;
       }
       .search-wrap input::placeholder { color: var(--ink-faint); }
+      .sort-wrap { flex: none; }
       .sort-wrap select {
+        width: 118px; max-width: 34vw; font-size: .85rem;
         padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px;
         background: var(--bg-raise); color: var(--ink); font: inherit; font-weight: 500;
       }
@@ -147,6 +152,17 @@
       .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
       .chip[aria-pressed="true"] .n { color: inherit; opacity: .75; }
 
+      /* Atalhos para as seções novas: ficam na barra fixa, sempre à vista */
+      .shortcut-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .shortcut-row .sc-label { color: var(--ink-faint); font-size: .82rem; font-weight: 600; }
+      .shortcut-btn {
+        flex: 1 1 130px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        border: 1px solid var(--accent); background: rgba(232,147,58,.14); color: var(--ink);
+        border-radius: 999px; padding: 8px 8px; font-weight: 700; font-size: .86rem; min-height: 2.5rem;
+      }
+      .shortcut-btn:active { background: var(--accent); color: var(--accent-ink); }
+      @media (max-width: 480px) { .shortcut-row .sc-label { display: none; } }
+
       /* ---------- Abas Filmes / TV ---------- */
       /* Abas do topo escondidas: a navegação inferior (estilo OIO) assume a troca de abas. */
       .tabs { display: none; }
@@ -160,7 +176,7 @@
 
       /* ---------- Aba TV ---------- */
       .tv-note { color: var(--ink-faint); font-size: .9rem; margin: 0 0 12px; line-height: 1.5; }
-      .tv-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .tv-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); }
       .tv-card { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%;
         background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius);
         padding: 12px; color: var(--ink); font: inherit; cursor: pointer; min-height: 4rem; }
@@ -229,18 +245,18 @@
       .bnav-center .plus-v { width: 4px; height: 26px; }
 
       /* ---------- Layout ---------- */
-      main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 120px; }
-      .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 0 14px; }
+      main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 26px 20px 120px; }
+      .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 34px 0 14px; min-width: 0; }
       .section-head:first-child { margin-top: 0; }
       .section-head h2 {
         font-family: "Playfair Display", Georgia, serif; font-weight: 700;
         letter-spacing: -0.02em; font-size: 1.45rem; margin: 0;
       }
-      .section-head .count { color: var(--ink-faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
+      .section-head .count { color: var(--ink-faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; white-space: normal; overflow-wrap: anywhere; min-width: 0; text-align: right; }
 
       /* ---------- Saga strip ---------- */
       .saga {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px;
       }
       .saga-step {
         display: flex; gap: 10px; align-items: center; text-align: left;
@@ -260,8 +276,9 @@
         display: grid; gap: 16px 14px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .card { display: flex; flex-direction: column; gap: 8px; }
+      .card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .poster {
+        flex: none;
         position: relative; aspect-ratio: 2 / 3; border-radius: 16px; overflow: hidden;
         border: 1px solid rgba(255,255,255,.1);
         box-shadow: var(--shadow);
@@ -300,7 +317,7 @@
       .poster .ptitle {
         position: absolute; left: 14px; right: 14px; bottom: 34px;
         font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase;
-        font-size: 1rem; line-height: 1.16; letter-spacing: .01em; overflow-wrap: break-word;
+        font-size: 1rem; line-height: 1.16; letter-spacing: .01em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
         text-shadow: 0 1px 8px rgba(0,0,0,.5);
       }
       .poster .pyear {
@@ -347,8 +364,8 @@
       .cmt-form textarea { min-height: 72px; resize: vertical; }
       .cmt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .card .meta { padding: 0 2px; }
-      .card .meta .name { font-weight: 600; font-size: .95rem; line-height: 1.3; margin: 0; }
-      .card .meta .sub { color: var(--ink-faint); font-size: .82rem; margin: 2px 0 0; }
+      .card .meta .name { font-weight: 600; font-size: .95rem; line-height: 1.3; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .card .meta .sub { color: var(--ink-faint); font-size: .82rem; margin: 2px 0 0; overflow-wrap: anywhere; }
       .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
       .tag {
         font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
@@ -358,7 +375,7 @@
       .tag.audio { border-color: var(--accent); color: var(--accent); }
 
       /* ---------- Carrosséis ---------- */
-      .head-right { display: flex; align-items: center; gap: 12px; }
+      .head-right { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; justify-content: flex-end; }
       .car-nav { display: inline-flex; gap: 6px; flex: none; }
       .car-btn {
         width: 2.5rem; height: 2.5rem; border-radius: 999px;
@@ -367,11 +384,11 @@
       }
       .car-btn:hover { border-color: var(--accent); color: var(--accent); }
       .carousel {
-        display: flex; gap: 14px; overflow-x: auto;
+        display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; max-width: 100%;
         scroll-snap-type: x mandatory; scroll-padding-left: 2px;
         padding: 4px 2px 14px; scrollbar-width: thin;
       }
-      .carousel .card { flex: 0 0 160px; scroll-snap-align: start; }
+      .carousel .card { flex: 0 0 160px; min-width: 0; scroll-snap-align: start; }
       @media (max-width: 480px) { .carousel .card { flex-basis: 138px; } }
       .row-block { margin-bottom: 24px; }
       .row-block:last-child { margin-bottom: 0; }
@@ -585,6 +602,11 @@
         </div>
         <div class="chips" id="genreChips" role="group" aria-label="Filtrar por gênero — deslize para o lado para ver todos"></div>
         <div class="chips" id="extraChips" role="group" aria-label="Outros filtros — deslize para o lado para ver todos"></div>
+        <div class="shortcut-row" aria-label="Atalhos para as seções">
+          <span class="sc-label">Ir para:</span>
+          <button type="button" class="shortcut-btn" id="goPdBtn">🏛 Domínio Público</button>
+          <button type="button" class="shortcut-btn" id="goDmBtn">▶ Dailymotion</button>
+        </div>
       </div>
     </div>
 
@@ -962,10 +984,19 @@
       }
 
       var TYPES = ["filme", "serie", "episodio", "video"];
+      /* Limpa sujeira de lote no título exibido/buscado, sem mexer no RAW
+         nem nos links (que são por índice): código de compartilhamento do
+         Facebook grudado na frente e o prefixo "Copiar linkAbrir 123". */
+      function cleanTitle(t) {
+        return String(t || "")
+          .replace(/^Copiar linkAbrir\s*\d*\s*/i, "")
+          .replace(/^\S*_aem_\S*\s+/, "")
+          .trim() || t;
+      }
       var MOVIES = RAW.map(function (r, i) {
         var lk = LINKS[i] || "";
         var isFolder = lk.indexOf("F:") === 0;
-        return { id: i, shareId: lk ? (lk.indexOf("F:") === 0 ? "folder:" + lk.slice(2) : (lk.indexOf("U:") === 0 ? "external:" + lk.slice(2) : "drive:" + lk)) : "title:" + normStr(r[0]).replace(/[^a-z0-9]+/g, "-") + "-" + TYPES[r[1]] + "-" + (r[2] || "0"), t: r[0], type: TYPES[r[1]], y: r[2] ? r[2] : null, src: r[3], g: inferGenre(r[0]),
+        return { id: i, shareId: lk ? (lk.indexOf("F:") === 0 ? "folder:" + lk.slice(2) : (lk.indexOf("U:") === 0 ? "external:" + lk.slice(2) : "drive:" + lk)) : "title:" + normStr(r[0]).replace(/[^a-z0-9]+/g, "-") + "-" + TYPES[r[1]] + "-" + (r[2] || "0"), t: cleanTitle(r[0]), type: TYPES[r[1]], y: r[2] ? r[2] : null, src: r[3], g: inferGenre(cleanTitle(r[0])),
                  fid: isFolder ? lk.slice(2) : (lk || null), folder: isFolder };
       });
       /* ----- Domínio Público (Internet Archive / Wikimedia Commons) -----
@@ -1446,7 +1477,7 @@
         var shown = currentList.slice(0, state.visible);
         grid.innerHTML = shown.map(cardHTML).join("");
         emptyState.hidden = currentList.length > 0;
-        resultCount.textContent = isFiltering() ? currentList.length + (currentList.length === 1 ? " título encontrado" : " títulos encontrados") : DISPLAY.length + " cards · " + CATALOG_COUNT + " títulos + " + PD_ITEMS.length + " de domínio público" + (window.__dmTotal ? " + " + window.__dmTotal + " do Dailymotion" : "");
+                resultCount.textContent = isFiltering() ? currentList.length + (currentList.length === 1 ? " título encontrado" : " títulos encontrados") : DISPLAY.length + " cards · " + CATALOG_COUNT + " títulos";
         var hasMore = state.visible < currentList.length;
         loadWrap.style.display = hasMore ? "" : "none";
         if (hasMore) loadMoreInfo.textContent = "Mostrando " + shown.length + " de " + currentList.length;
@@ -1493,7 +1524,7 @@
           hint.textContent = "Nada com “" + state.q + "”. Confira a grafia ou tente só uma parte do nome — por exemplo, a primeira palavra do título.";
         }
       }
-      function clearFilters() {
+      function clearFilters(noFocus) {
         state.q = "";
         state.genre = "Todos";
         state.extra = "todos";
@@ -1502,8 +1533,24 @@
         if (input) input.value = "";
         buildChips();
         render();
-        if (input) input.focus();
+        if (input && !noFocus) input.focus();
       }
+      /* Atalhos do topo: limpa busca/filtro (que escondem as seções) e
+         rola até Domínio Público / Dailymotion. */
+      function goToSection(id) {
+        if (isFiltering()) clearFilters(true);
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = false;
+        setTimeout(function () {
+          var tb = document.querySelector(".toolbar");
+          var off = (tb ? tb.getBoundingClientRect().height : 0) + 10;
+          var y = el.getBoundingClientRect().top + window.pageYOffset - off;
+          window.scrollTo(0, Math.max(0, y));
+        }, 60);
+      }
+      document.getElementById("goPdBtn").addEventListener("click", function () { goToSection("pdSection"); });
+      document.getElementById("goDmBtn").addEventListener("click", function () { goToSection("dmSection"); });
       loadMoreBtn.addEventListener("click", function () {
         state.visible += PAGE;
         render();
