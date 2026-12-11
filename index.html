@@ -629,6 +629,15 @@
           </div>
         </div>
       </section>
+      <section id="pdSection" aria-labelledby="pdTitle">
+        <div class="section-head">
+          <h2 id="pdTitle">Domínio Público</h2>
+          <span class="count" id="pdCount"></span>
+        </div>
+        <p class="tv-note">Filmes, desenhos, séries e documentários clássicos de domínio público, do Internet Archive (e um do Wikimedia Commons) — tocam aqui dentro do app, no player. Cada card mostra se é <b>dublado</b>, <b>legendado</b>, <b>filme mudo</b> ou <b>inglês sem legenda</b>. Nas séries, os episódios ficam na lista do próprio player do Archive.</p>
+        <div class="chips" id="pdChips" role="group" aria-label="Filtrar domínio público por categoria — deslize para o lado"></div>
+        <div class="grid" id="pdGrid" style="margin-top:14px;" aria-label="Domínio público"></div>
+      </section>
       <section id="appsSection" aria-labelledby="appsTitle">
         <div class="section-head">
           <h2 id="appsTitle">Meus apps</h2>
@@ -766,7 +775,7 @@
 
     <footer>
       <div class="foot-inner">
-        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 023, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves e Chapolin do Drive — 2.548 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player.</span>
+        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 023, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves e Chapolin do Drive — 2.548 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player. A seção <b>Domínio Público</b> traz 30 clássicos do Internet Archive e do Wikimedia Commons, fora dessa contagem.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
         <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
@@ -936,6 +945,65 @@
         return { id: i, shareId: lk ? (lk.indexOf("F:") === 0 ? "folder:" + lk.slice(2) : (lk.indexOf("U:") === 0 ? "external:" + lk.slice(2) : "drive:" + lk)) : "title:" + normStr(r[0]).replace(/[^a-z0-9]+/g, "-") + "-" + TYPES[r[1]] + "-" + (r[2] || "0"), t: r[0], type: TYPES[r[1]], y: r[2] ? r[2] : null, src: r[3], g: inferGenre(r[0]),
                  fid: isFolder ? lk.slice(2) : (lk || null), folder: isFolder };
       });
+      /* ----- Domínio Público (Internet Archive / Wikimedia Commons) -----
+         30 clássicos verificados um a um no archive.org em 11/12/2026.
+         Não entram na contagem do catálogo do Drive (CATALOG_COUNT) nem
+         nos LINKS: são títulos externos, com player do próprio Archive.
+         lang: Dublado | Legendado | Filme mudo | Inglês, sem legenda. */
+      var CATALOG_COUNT = MOVIES.length;
+      var PD_ITEMS = [
+        /* Filmes */
+        { t: "A Noite dos Mortos-Vivos", y: 1968, cat: "Filmes", lang: "Legendado", aid: "anoitedosmortosvivos_202204" },
+        { t: "O Garoto (Chaplin)", y: 1921, cat: "Filmes", lang: "Legendado", aid: "o-garoto-1921-de-charles-chaplin-filme-completo-e-legendado-em-portugues" },
+        { t: "Marinheiro por Descuido (Buster Keaton)", y: 1924, cat: "Filmes", lang: "Legendado", aid: "the-navigator-1924" },
+        { t: "Decadência (Hitchcock)", y: 1927, cat: "Filmes", lang: "Legendado", aid: "downhill-1927" },
+        { t: "Nosferatu", y: 1922, cat: "Filmes", lang: "Legendado", aid: "nosferatuclassico" },
+        { t: "Sherlock Holmes — Um Estudo em Vermelho", y: 1933, cat: "Filmes", lang: "Legendado", aid: "umestudoemvermelhoedwinmarin1933" },
+        { t: "O Cangaceiro", y: 1953, cat: "Filmes", lang: "Dublado", aid: "o-cangaceiro-lima-barreto-1953" },
+        { t: "Brasa Dormida (Humberto Mauro)", y: 1928, cat: "Filmes", lang: "Filme mudo", aid: "brasa-dormida-humberto-mauro-bra-1928" },
+        { t: "Lábios sem Beijos (Humberto Mauro)", y: 1930, cat: "Filmes", lang: "Filme mudo", aid: "LbiosSemBeijosHumbertoMauro1930" },
+        { t: "Metrópolis", y: 1927, cat: "Filmes", lang: "Filme mudo", aid: "MetropolisGriggsMoviedrome" },
+        { t: "O Fantasma da Ópera", y: 1925, cat: "Filmes", lang: "Filme mudo", aid: "ThePhantomoftheOpera" },
+        { t: "Viagem à Lua (Méliès)", y: 1902, cat: "Filmes", lang: "Filme mudo", aid: "levoyagedanslalune_georgesmelies" },
+        { t: "O Gabinete do Dr. Caligari", y: 1920, cat: "Filmes", lang: "Filme mudo", aid: "DasKabinettdesDoktorCaligariTheCabinetofDrCaligari" },
+        { t: "A Marca do Zorro", y: 1920, cat: "Filmes", lang: "Legendado", aid: "the-mark-of-zorro-1920" },
+        /* Desenhos */
+        { t: "Popeye, o Marinheiro Matadouro", y: 1933, cat: "Desenhos", lang: "Dublado", aid: "o-marinheiro-matadouro-1933" },
+        { t: "Gaguinho — Ali Babá", y: 1940, cat: "Desenhos", lang: "Dublado", aid: "gaguinhoalibaba" },
+        { t: "Superman — O Cientista Louco", y: 1941, cat: "Desenhos", lang: "Dublado", aid: "superman.ep.01.1941.cartoon.maxfleischer" },
+        { t: "Superman — Os Monstros Mecânicos", y: 1941, cat: "Desenhos", lang: "Dublado", aid: "superman-ep-02-1941.cartoon.maxfleischer" },
+        { t: "Betty Boop — Dizzy Dishes", y: 1930, cat: "Desenhos", lang: "Inglês, sem legenda", aid: "dizzy-dishes-1930" },
+        { t: "Gato Félix — Feline Follies", y: 1919, cat: "Desenhos", lang: "Filme mudo", aid: "FelixTheCat-FelineFollies1919" },
+        /* Séries (episódios na lista do player do Archive) */
+        { t: "Bonanza (domínio público)", y: 1959, cat: "Séries", lang: "Inglês, sem legenda", aid: "Bonanza_pd", eps: 30 },
+        { t: "Sherlock Holmes (série de 1954)", y: 1954, cat: "Séries", lang: "Inglês, sem legenda", aid: "SherlockHolmes1954", eps: 39 },
+        { t: "Família Buscapé (The Beverly Hillbillies)", y: 1962, cat: "Séries", lang: "Inglês, sem legenda", aid: "TheBeverlyHillbillies", eps: 54 },
+        { t: "Flash Gordon — Viagem a Marte (seriado)", y: 1938, cat: "Séries", lang: "Inglês, sem legenda", aid: "flash-gordons-trip-to-mars", eps: 15 },
+        /* Documentários */
+        { t: "Apollo 11 — O Eagle Pousou (NASA)", y: 1969, cat: "Documentários", lang: "Inglês, sem legenda", aid: "34052EagleHasLandedTheFlightOfApollo11" },
+        { t: "Apollo 7 — O Voo da Apollo 7 (NASA)", y: 1968, cat: "Documentários", lang: "Inglês, sem legenda", aid: "45424-nasa-the-flight-of-apollo-7-vwr" },
+        { t: "Duck and Cover (defesa civil, 1951)", y: 1951, cat: "Documentários", lang: "Inglês, sem legenda", aid: "DuckandC1951" },
+        { t: "Meus Quatro Anos na Alemanha", y: 1918, cat: "Documentários", lang: "Legendado", aid: "my-four-years-in-germany-1918" },
+        { t: "Sobre Bananas (educativo, 1935)", y: 1935, cat: "Documentários", lang: "Filme mudo", aid: "AboutBan1935" },
+        { t: "O Descobrimento do Brasil (Humberto Mauro)", y: 1937, cat: "Documentários", lang: "Dublado",
+          url: "https://upload.wikimedia.org/wikipedia/commons/5/5e/O_Descobrimento_do_Brasil_%281937%29.webm",
+          page: "https://commons.wikimedia.org/wiki/File:O_Descobrimento_do_Brasil_(1937).webm",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/O_Descobrimento_do_Brasil_-_Poster.png/250px-O_Descobrimento_do_Brasil_-_Poster.png" }
+      ];
+      PD_ITEMS.forEach(function (p) {
+        MOVIES.push({
+          id: MOVIES.length,
+          shareId: "pd:" + (p.aid || "o-descobrimento-do-brasil-1937"),
+          t: p.t, type: p.cat === "Séries" ? "serie" : "filme", y: p.y,
+          src: p.aid ? "dominio-publico" : "dominio-publico-wikimedia",
+          g: "Domínio Público",
+          fid: "U:" + (p.aid ? "https://archive.org/embed/" + p.aid : p.url),
+          folder: false, pd: true, pdCat: p.cat, pdLang: p.lang,
+          pdEps: p.eps || null, pdAid: p.aid || null, pdPage: p.page || null,
+          pdThumb: p.thumb || null,
+          searchText: p.t + " domínio público " + p.cat + " " + p.lang
+        });
+      });
       /* ----- Agrupamento de séries (estilo OIO Fam) -----
          Só na exibição: nenhum título ou link é apagado do catálogo.
          Episódios/temporadas da mesma série viram UM card na grade e nos
@@ -952,6 +1020,7 @@
         return b.replace(/^(a\s+)?s[ée]rie\s+/i, "").replace(/[\s—-]+$/, "").trim();
       }
       function seriesParse(m) {
+        if (m.pd) return null;
         var t = m.t, mm;
         if (m.src === "drive-chaves" || /^Chaves\s+—\s+/.test(t)) {
           return { base: "Chaves", label: t.replace(/^Chaves\s+—\s+/, ""), sort: 0 };
@@ -1102,6 +1171,8 @@
          e o card fica com o pôster tipográfico. Cerca de 1.337 títulos têm
          arquivo no Drive e 20 têm vídeo no YouTube. */
       function thumbUrl(m) {
+        if (m.pdThumb) return m.pdThumb;
+        if (m.pdAid) return "https://archive.org/services/img/" + m.pdAid;
         if (!m.fid || m.folder) return null;
         if (m.fid.indexOf("U:") === 0) {
           var yt = m.fid.slice(2).match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
@@ -1115,12 +1186,15 @@
         var match = url.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
         if (match) return "https://www.youtube-nocookie.com/embed/" + match[1] + "?autoplay=1&rel=0";
         if (/archive\.org\/(?:download|embed)\//i.test(url)) return url.replace("/download/", "/embed/");
+        if (/upload\.wikimedia\.org\/.*\.webm$/i.test(url)) return url;
         return null;
       }
       var SAGA_TITLES = ["Sobrenatural", "Sobrenatural 2", "Sobrenatural 3 — A Origem", "Sobrenatural 4 — A Última Chave", "Sobrenatural 5 — A Porta Vermelha", "Sobrenatural — Agora Entre Nós"];
       function isSaga(m) { return SAGA_TITLES.indexOf(m.t) !== -1; }
       function sagaNum(m) { return SAGA_TITLES.indexOf(m.t) + 1; }
       function sourceLabel(src) {
+        if (src === "dominio-publico") return "Domínio público · Internet Archive";
+        if (src === "dominio-publico-wikimedia") return "Domínio público · Wikimedia Commons";
         if (src === "app-drive-50") return "Google Drive";
         if (src === "drive-chaves") return "Drive · Chaves";
         if (src === "drive-chapolin") return "Drive · Chapolin";
@@ -1276,13 +1350,24 @@
       function cardHTML(m) {
         var inList = watchlist.has(m.id) || (m.group && m.group.episodes.some(function (e) { return watchlist.has(e.id); }));
         var sub = [];
-        if (m.group) { sub.push("Série"); sub.push(m.group.episodes.length + " episódios"); }
+        if (m.pd) {
+          if (m.y) sub.push(m.y);
+          sub.push(m.pdCat);
+          sub.push(m.pdLang);
+          if (m.pdEps) sub.push(m.pdEps + " episódios");
+        }
+        else if (m.group) { sub.push("Série"); sub.push(m.group.episodes.length + " episódios"); }
         else {
           if (m.y) sub.push(m.y);
           sub.push(typeLabel(m));
           sub.push(sourceLabel(m.src));
         }
         var tags = "";
+        if (m.pd) {
+          tags += '<span class="tag">Domínio público</span>';
+          tags += '<span class="tag">' + esc(m.pdLang) + "</span>";
+          if (m.pdEps) tags += '<span class="tag">' + m.pdEps + " episódios</span>";
+        }
         if (m.group) tags += '<span class="tag">' + m.group.episodes.length + " episódios</span>";
         if (m.g) tags += '<span class="tag">' + esc(m.g) + "</span>";
         if (isSaga(m)) tags += '<span class="tag">Saga Sobrenatural</span>';
@@ -1295,6 +1380,7 @@
               '<span class="mono">' + esc(initials(m.t)) + "</span>" +
               '<span class="ptitle">' + esc(m.t) + "</span>" +
               (m.group ? '<span class="ep-badge">' + m.group.episodes.length + " episódios</span>" : "") +
+              (m.pdEps ? '<span class="ep-badge">' + m.pdEps + " episódios</span>" : "") +
               (!m.group && m.y ? '<span class="pyear">' + m.y + "</span>" : "") +
             "</button>" +
             '<button type="button" class="fav-btn" data-fav="' + m.id + '" aria-pressed="' + inList + '" aria-label="' + (inList ? "Remover de" : "Adicionar a") + ' minha lista: ' + esc(m.t) + '">' +
@@ -1318,7 +1404,7 @@
         var shown = currentList.slice(0, state.visible);
         grid.innerHTML = shown.map(cardHTML).join("");
         emptyState.hidden = currentList.length > 0;
-        resultCount.textContent = isFiltering() ? currentList.length + " de " + MOVIES.length + " títulos" : DISPLAY.length + " cards · " + MOVIES.length + " títulos";
+        resultCount.textContent = isFiltering() ? currentList.length + (currentList.length === 1 ? " título encontrado" : " títulos encontrados") : DISPLAY.length + " cards · " + CATALOG_COUNT + " títulos + " + PD_ITEMS.length + " de domínio público";
         var hasMore = state.visible < currentList.length;
         loadWrap.style.display = hasMore ? "" : "none";
         if (hasMore) loadMoreInfo.textContent = "Mostrando " + shown.length + " de " + currentList.length;
@@ -1331,6 +1417,8 @@
         var sagaSec = document.getElementById("sagaSection");
         var rowsSec = document.getElementById("rowsSection");
         var appsSec = document.getElementById("appsSection");
+        var pdSec = document.getElementById("pdSection");
+        if (pdSec) pdSec.hidden = filtering;
         var gamesSec = document.getElementById("gamesSection");
         if (sagaSec) sagaSec.hidden = filtering;
         if (rowsSec) rowsSec.hidden = filtering;
@@ -1424,6 +1512,7 @@
         function row(k, v) { if (v) facts += "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>"; }
         row("Tipo", typeLabel(m));
         row("Ano", m.y ? String(m.y) : null);
+        if (m.pd) { row("Categoria", m.pdCat); row("Idioma", m.pdLang); if (m.pdEps) row("Episódios", String(m.pdEps)); }
         row("Gênero", m.g);
         row("Origem", sourceLabel(m.src));
         row("Coleção", isSaga(m) ? "Saga Sobrenatural — parte " + sagaNum(m) + " de 6" : null);
@@ -1433,14 +1522,14 @@
             '<span class="mono">' + esc(initials(m.t)) + '</span>' +
             '<span class="ptitle">' + esc(m.t) + "</span></div>" +
           '<div class="modal-info"><h3 id="modalTitle">' + esc(m.t) + "</h3>" +
-            '<p class="aka">' + (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir.")) + '</p>' +
+            '<p class="aka">' + (m.pd ? "Clássico de domínio público — toca aqui no player, direto da fonte (" + (m.pdAid ? "Internet Archive" : "Wikimedia Commons") + "). " + m.pdLang + "." : (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir."))) + '</p>' +
             '<dl class="facts">' + facts + "</dl>" +
             '<div class="modal-actions">' +
               '<button type="button" class="btn btn-primary" id="modalPlay">▶ Assistir no player</button>' +
               '<button type="button" class="btn btn-dark" id="modalCopy">Copiar título para buscar no Drive</button>' +
               '<button type="button" class="btn btn-line" id="modalShare">Enviar pelo Telegrafo</button>' +
               '<button type="button" class="btn btn-line" id="modalFav">' + (inList ? "★ Na minha lista — remover" : "☆ Adicionar à minha lista") + "</button>" +
-              '<a class="btn btn-line" href="' + esc(driveViewUrl(m)) + '" target="_blank" rel="noopener">' + (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive"))) + '</a>' +
+              '<a class="btn btn-line" href="' + esc(m.pd ? (m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage) : driveViewUrl(m)) + '" target="_blank" rel="noopener">' + (m.pd ? (m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons") : (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive")))) + '</a>' +
             "</div></div>";
         document.getElementById("modalPlay").addEventListener("click", function () {
           dialog.close();
@@ -1699,8 +1788,16 @@
         } else if (externalPreview) {
           frame.src = externalPreview;
           frame.hidden = false;
-          link.textContent = "Abrir fonte original";
-          note.textContent = "Tentando reproduzir este conteúdo externo dentro do aplicativo. Se a fonte bloquear a incorporação, use “Abrir fonte original”.";
+          if (m.pd) {
+            link.href = m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage;
+            link.textContent = m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons";
+            note.textContent = "Domínio público · " + m.pdCat + " · " + m.pdLang + ". " +
+              (m.pdEps ? "Os " + m.pdEps + " episódios ficam na lista dentro do player do Archive — toque no nome do episódio para trocar. " : "") +
+              "Se o vídeo não carregar aqui, abra na fonte original pelo botão abaixo.";
+          } else {
+            link.textContent = "Abrir fonte original";
+            note.textContent = "Tentando reproduzir este conteúdo externo dentro do aplicativo. Se a fonte bloquear a incorporação, use “Abrir fonte original”.";
+          }
         } else if (m.folder) {
           frame.removeAttribute("src");
           frame.hidden = true;
@@ -1777,6 +1874,35 @@
       document.getElementById("heroPlayerBtn").addEventListener("click", function () {
         var first = playerList().filter(function (m) { return !!drivePreviewUrl(m); })[0] || playerList()[0];
         openPlayer(first.id);
+      });
+
+      /* ----- Seção Domínio Público: chips por categoria + grade ----- */
+      var pdState = { cat: "Todos" };
+      function buildPdChips() {
+        var cats = ["Todos", "Filmes", "Desenhos", "Séries", "Documentários"];
+        document.getElementById("pdChips").innerHTML = cats.map(function (c) {
+          var n = c === "Todos" ? PD_ITEMS.length : PD_ITEMS.filter(function (p) { return p.cat === c; }).length;
+          return '<button type="button" class="chip" data-pdcat="' + esc(c) + '" aria-pressed="' + (pdState.cat === c) + '">' + esc(c) + '<span class="n">' + n + "</span></button>";
+        }).join("");
+        document.getElementById("pdCount").textContent = PD_ITEMS.length + " clássicos · dublado, legendado e mudo";
+      }
+      function renderPd() {
+        var items = MOVIES.filter(function (m) { return m.pd && (pdState.cat === "Todos" || m.pdCat === pdState.cat); });
+        document.getElementById("pdGrid").innerHTML = items.map(cardHTML).join("");
+      }
+      document.getElementById("pdChips").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-pdcat]");
+        if (!b) return;
+        pdState.cat = b.getAttribute("data-pdcat");
+        buildPdChips(); renderPd();
+      });
+      document.getElementById("pdGrid").addEventListener("click", function (ev) {
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt) { openComments(parseInt(cmt.getAttribute("data-comment"), 10)); return; }
+        var fav = ev.target.closest("[data-fav]");
+        if (fav) { toggleFav(parseInt(fav.getAttribute("data-fav"), 10)); return; }
+        var open = ev.target.closest("[data-open]");
+        if (open) openDetail(parseInt(open.getAttribute("data-open"), 10));
       });
 
       /* ---------- Aba TV: canais m3u/m3u8 (data/channels.json) ---------- */
@@ -2089,6 +2215,7 @@
         document.getElementById("rowsSection").hidden = !isFilmes;
         document.getElementById("catalogSection").hidden = !isFilmes;
         document.getElementById("appsSection").hidden = !isFilmes;
+        document.getElementById("pdSection").hidden = !isFilmes;
         document.getElementById("tvSection").hidden = !isTv;
         document.getElementById("radioSection").hidden = !isRadio;
         document.getElementById("gamesSection").hidden = !isJogos;
@@ -2180,6 +2307,8 @@
 
       buildChips();
       buildRows();
+      buildPdChips();
+      renderPd();
       render();
       var sharedMovieId = new URLSearchParams(window.location.search).get("filme");
       if (sharedMovieId) {
