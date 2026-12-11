@@ -1,0 +1,640 @@
+{
+ "note": "Dailymotion: API retorna no máximo 1.000 resultados por consulta. Catálogo expandido dividindo buscas por assunto, canal da API, perfil (owners), idioma pt, duração e período (created_after/created_before), deduplicando por id. Seed verificado via API em 2026-12-11; app busca as consultas ao vivo e mescla. Só allow_embed=true e explicit=false. Anúncios/receita são do Dailymotion e de quem subiu o vídeo.",
+ "api": "https://api.dailymotion.com/videos",
+ "fields": "id,title,duration,url,thumbnail_360_url,thumbnail_480_url,allow_embed,language,channel,owner.screenname,created_time,explicit",
+ "queries": [
+  {
+   "cat": "Filmes",
+   "label": "filme completo dublado (relevância)",
+   "pages": [
+    1,
+    2
+   ],
+   "params": {
+    "search": "filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme completo legendado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme completo legendado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme completo dublado 2015-2019",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "visited",
+    "created_after": "2015-01-01T00:00:00Z",
+    "created_before": "2019-12-31T23:59:59Z"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme completo dublado 2020-2022",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "visited",
+    "created_after": "2020-01-01T00:00:00Z",
+    "created_before": "2022-12-31T23:59:59Z"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme completo dublado 2023-2024",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "visited",
+    "created_after": "2023-01-01T00:00:00Z",
+    "created_before": "2024-12-31T23:59:59Z"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme completo dublado 2025-2026",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "visited",
+    "created_after": "2025-01-01T00:00:00Z",
+    "created_before": "2026-12-31T23:59:59Z"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "perfil Filmow (filmes longos PT)",
+   "pages": [
+    1,
+    2
+   ],
+   "params": {
+    "owners": "x1fn9wj",
+    "language": "pt",
+    "longer_than": 60,
+    "sort": "visited"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme de terror completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme de terror completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme de ação completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme de ação completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme de comédia completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme de comédia completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "faroeste filme completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "faroeste filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Filmes",
+   "label": "filme cristão completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "filme cristão completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Séries",
+   "label": "série episódio dublado",
+   "pages": [
+    1,
+    2
+   ],
+   "params": {
+    "search": "série episódio dublado",
+    "language": "pt",
+    "channel": "tv",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Séries",
+   "label": "dorama dublado episódio",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "dorama dublado episódio",
+    "language": "pt",
+    "channel": "tv",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Séries",
+   "label": "novela capítulo português",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "novela capítulo completo português",
+    "language": "pt",
+    "channel": "tv",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Séries",
+   "label": "série completa legendada",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "série completa legendada episódio",
+    "language": "pt",
+    "channel": "tv",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Desenhos",
+   "label": "desenho animado dublado episódio (kids)",
+   "pages": [
+    1,
+    2
+   ],
+   "params": {
+    "search": "desenho animado dublado episódio",
+    "language": "pt",
+    "channel": "kids",
+    "longer_than": 10,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Desenhos",
+   "label": "desenho dublado (kids, mais vistos)",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "desenho dublado",
+    "language": "pt",
+    "channel": "kids",
+    "longer_than": 10,
+    "sort": "visited"
+   }
+  },
+  {
+   "cat": "Desenhos",
+   "label": "perfil Treehouse Direct Brasil",
+   "pages": [
+    1,
+    2
+   ],
+   "params": {
+    "owners": "x1rn148",
+    "language": "pt",
+    "longer_than": 10,
+    "sort": "visited"
+   }
+  },
+  {
+   "cat": "Desenhos",
+   "label": "animação filme completo dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "animação filme completo dublado",
+    "language": "pt",
+    "channel": "shortfilms",
+    "longer_than": 60,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário completo português (school)",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário completo português",
+    "language": "pt",
+    "channel": "school",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário natureza dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário natureza dublado",
+    "language": "pt",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário história dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário história dublado",
+    "language": "pt",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário animais dublado",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário animais dublado",
+    "language": "pt",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário dublado (tv)",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário dublado",
+    "language": "pt",
+    "channel": "tv",
+    "longer_than": 20,
+    "sort": "relevance"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário português 2020-2022",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário português",
+    "language": "pt",
+    "longer_than": 20,
+    "sort": "visited",
+    "created_after": "2020-01-01T00:00:00Z",
+    "created_before": "2022-12-31T23:59:59Z"
+   }
+  },
+  {
+   "cat": "Documentários",
+   "label": "documentário português 2023-2026",
+   "pages": [
+    1
+   ],
+   "params": {
+    "search": "documentário português",
+    "language": "pt",
+    "longer_than": 20,
+    "sort": "visited",
+    "created_after": "2023-01-01T00:00:00Z",
+    "created_before": "2026-12-31T23:59:59Z"
+   }
+  }
+ ],
+ "seed": [
+  {
+   "id": "x8kdpdx",
+   "title": "Onde Está Deus? - Filme Completo Dublado",
+   "duration": 7765,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s1.dmcdn.net/v/UttN51g3iI8fIxvfs/x480",
+   "owner": "Filmow"
+  },
+  {
+   "id": "x8k7m74",
+   "title": "Ascensão e Queda de um Império - Filme Completo",
+   "duration": 6801,
+   "cat": "Filmes",
+   "lang": "Português",
+   "thumb": "https://s1.dmcdn.net/v/Uso0W1e9nlZZjBEpf/x480",
+   "owner": "Filmow"
+  },
+  {
+   "id": "x92rrn2",
+   "title": "Profeta Elias - Filme Completo Dublado",
+   "duration": 3940,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s1.dmcdn.net/v/Wjigk1gql5ethd-AI/x480",
+   "owner": "Divulgando o Reino de Deus"
+  },
+  {
+   "id": "x911gyo",
+   "title": "O Peregrino - Filme Completo Dublado",
+   "duration": 6802,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s1.dmcdn.net/v/WYd4W1g3z_KTDErBU/x480",
+   "owner": "SGL GAMES"
+  },
+  {
+   "id": "x9285tc",
+   "title": "Votos Mortais - Filme Completo Dublado",
+   "duration": 5411,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/WgDLm1gvb4oLf8Rnq/x480",
+   "owner": "CINEMA EM CASA"
+  },
+  {
+   "id": "x92kb7q",
+   "title": "Jogando Sujo - Filme Completo Dublado",
+   "duration": 5132,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/WiNl61gvILRng_9RA/x480",
+   "owner": "CINEMA EM CASA"
+  },
+  {
+   "id": "x8oid2s",
+   "title": "Sobre Rodas - Filme Completo Dublado",
+   "duration": 4343,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/VIKgq1eovTaTIjm11/x480",
+   "owner": "Deu vontade Assistir Aquele Filminho ?"
+  },
+  {
+   "id": "x9vz97q",
+   "title": "Duelo no Texas 1963 - Dublado",
+   "duration": 5452,
+   "cat": "Filmes",
+   "lang": "Dublado",
+   "thumb": null,
+   "owner": ""
+  },
+  {
+   "id": "x43qfob",
+   "title": "Regain - Marcel Pagnol 1937",
+   "duration": 7252,
+   "cat": "Filmes",
+   "lang": "Português",
+   "thumb": null,
+   "owner": "Filmow"
+  },
+  {
+   "id": "x8bkn5j",
+   "title": "O Doador de Memórias - Filme Completo",
+   "duration": 5840,
+   "cat": "Filmes",
+   "lang": "Português",
+   "thumb": null,
+   "owner": "Filmow"
+  },
+  {
+   "id": "x9uow3g",
+   "title": "Reencarnação do Imortal - Minha Cura Começa com Ela (Dublado)",
+   "duration": 6214,
+   "cat": "Séries",
+   "lang": "Dublado",
+   "thumb": "https://s1.dmcdn.net/v/ZWbfy1gFJAhfT-QPw/x480",
+   "owner": "Salvando Seu Dia - Doramas"
+  },
+  {
+   "id": "x8mmq4f",
+   "title": "Um Milagre - Episódio 1 (Dublagem em Português)",
+   "duration": 2516,
+   "cat": "Séries",
+   "lang": "Dublado",
+   "thumb": "https://s1.dmcdn.net/v/V6IE_1gvYeD0YkELH/x480",
+   "owner": "Um Milagre - Mucize Doktor"
+  },
+  {
+   "id": "x8oouwn",
+   "title": "Amor Lógica da Vingança - 1. Episódio (Dublagem em Português)",
+   "duration": 2411,
+   "cat": "Séries",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/VJUft1g3UJx-bvHq6/x480",
+   "owner": "Amor Lógica da Vingança"
+  },
+  {
+   "id": "x8pdtng",
+   "title": "Força de Mulher - Episodio 28 (Dublagem em Português)",
+   "duration": 2415,
+   "cat": "Séries",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/VNx1S1g44cHL5w4dx/x480",
+   "owner": "Força de Mulher - Kadın"
+  },
+  {
+   "id": "x8oh7s0",
+   "title": "Será Isso Amor - 1. Episódio (Dublagem em Português)",
+   "duration": 2574,
+   "cat": "Séries",
+   "lang": "Dublado",
+   "thumb": "https://s2.dmcdn.net/v/VI7cW1gvIPOuX0ims/x480",
+   "owner": "Mais Dramas Turcos"
+  },
+  {
+   "id": "x4dp3n0",
+   "title": "Max e Ruby: O Safári de Ruby - Ep.34",
+   "duration": 1416,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s1.dmcdn.net/v/FoPki1gS9k5HJ-EPE/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dieuy",
+   "title": "Os Padrinhos Mágicos: Viva O Presidente - Ep 17",
+   "duration": 1456,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s1.dmcdn.net/v/FnDYw1gS9gkuuaoHC/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dps2v",
+   "title": "Max e Ruby - Compilação de 47 mins",
+   "duration": 2801,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s1.dmcdn.net/v/FoXTd1gS9zzOasZYj/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dhqlv",
+   "title": "Os Padrinhos Mágicos - O desejo super-heroístico - Ep.47",
+   "duration": 1459,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s2.dmcdn.net/v/Fn5tp1gS9oDcj4a0P/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dn5xi",
+   "title": "Os Padrinhos Mágicos - Aventura Espacial - Compilação de 70 Mins",
+   "duration": 4273,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s1.dmcdn.net/v/Fo3h61gS9kCIG3Jme/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dp3jp",
+   "title": "Franklin: Franklin planta uma árvore - Ep 32",
+   "duration": 1377,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": "https://s2.dmcdn.net/v/FoPir1gS9fm-2fHfS/x480",
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x4dla5m",
+   "title": "Rupert: Pequena máquina Big - Ep.21",
+   "duration": 1393,
+   "cat": "Desenhos",
+   "lang": "Português",
+   "thumb": null,
+   "owner": "Treehouse Direct Brasil"
+  },
+  {
+   "id": "x5qg1xv",
+   "title": "As Aranhas mais incríveis da Natureza - Documentário",
+   "duration": 2402,
+   "cat": "Documentários",
+   "lang": "Português",
+   "thumb": null,
+   "owner": "Documentários Plus"
+  },
+  {
+   "id": "x624axs",
+   "title": "Corporação Nazi - Documentário Dublado",
+   "duration": 2533,
+   "cat": "Documentários",
+   "lang": "Dublado",
+   "thumb": null,
+   "owner": "documentários /documentaries"
+  },
+  {
+   "id": "x8xm7ma",
+   "title": "Os Segredos da Alimentação",
+   "duration": 4793,
+   "cat": "Documentários",
+   "lang": "Português",
+   "thumb": null,
+   "owner": "rsantana.m"
+  },
+  {
+   "id": "x5mk5hm",
+   "title": "Zero Days - Parte 1 (Legendas PT)",
+   "duration": 3420,
+   "cat": "Documentários",
+   "lang": "Legendado",
+   "thumb": null,
+   "owner": "videodocs"
+  },
+  {
+   "id": "x6i1tgj",
+   "title": "Átomo 1/3 Choque de Titans - Legendado",
+   "duration": 3527,
+   "cat": "Documentários",
+   "lang": "Legendado",
+   "thumb": null,
+   "owner": "Radicais Verdades"
+  }
+ ]
+}

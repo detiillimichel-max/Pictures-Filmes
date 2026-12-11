@@ -638,6 +638,29 @@
         <div class="chips" id="pdChips" role="group" aria-label="Filtrar domínio público por categoria — deslize para o lado"></div>
         <div class="grid" id="pdGrid" style="margin-top:14px;" aria-label="Domínio público"></div>
       </section>
+      <section id="dmSection" aria-labelledby="dmTitle">
+        <div class="section-head">
+          <h2 id="dmTitle">Dailymotion</h2>
+          <span class="count" id="dmCount">Carregando…</span>
+        </div>
+        <p class="tv-note">Filmes, séries, desenhos e documentários longos em português do <b>Dailymotion</b>, tocando aqui dentro do app no player oficial deles. A API deles devolve no máximo 1.000 resultados por consulta, então o app divide as buscas por assunto, canal, perfil e período para montar um catálogo bem maior. Os anúncios e a receita são do Dailymotion e de quem subiu o vídeo; um vídeo pode sair do ar ou ser bloqueado pelo dono a qualquer momento.</p>
+        <div class="search-row" style="margin-bottom:10px;">
+          <div class="search-wrap">
+            <input type="search" id="dmSearchInput" placeholder="Buscar no Dailymotion… ex.: faroeste, desenho, documentário" aria-label="Buscar no Dailymotion" />
+          </div>
+          <button type="button" class="btn btn-line" id="dmLiveSearchBtn">Buscar ao vivo</button>
+        </div>
+        <div class="chips" id="dmChips" role="group" aria-label="Filtrar Dailymotion por categoria — deslize para o lado"></div>
+        <div class="grid" id="dmGrid" style="margin-top:14px;" aria-label="Dailymotion"></div>
+        <div class="load-wrap" id="dmLoadWrap" style="display:none;">
+          <button type="button" class="btn btn-line" id="dmLoadMoreBtn">Carregar mais do Dailymotion</button>
+          <span class="info" id="dmLoadMoreInfo"></span>
+        </div>
+        <div class="empty" id="dmEmpty" hidden>
+          <b>Nenhum vídeo do Dailymotion encontrado</b>
+          <span>Tente outra palavra ou toque em “Buscar ao vivo” para pesquisar direto na API do Dailymotion.</span>
+        </div>
+      </section>
       <section id="appsSection" aria-labelledby="appsTitle">
         <div class="section-head">
           <h2 id="appsTitle">Meus apps</h2>
@@ -775,7 +798,7 @@
 
     <footer>
       <div class="foot-inner">
-        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 023, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves e Chapolin do Drive — 2.548 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player. A seção <b>Domínio Público</b> traz 30 clássicos do Internet Archive e do Wikimedia Commons, fora dessa contagem.</span>
+        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 023, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves e Chapolin do Drive — 2.548 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player. A seção <b>Domínio Público</b> traz 30 clássicos do Internet Archive e do Wikimedia Commons, fora dessa contagem. A seção <b>Dailymotion</b> traz filmes, séries, desenhos e documentários longos em português do Dailymotion, também fora dessa contagem, tocando no player oficial deles, com os anúncios deles.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
         <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
@@ -1020,7 +1043,7 @@
         return b.replace(/^(a\s+)?s[ée]rie\s+/i, "").replace(/[\s—-]+$/, "").trim();
       }
       function seriesParse(m) {
-        if (m.pd) return null;
+        if (m.pd || m.dm) return null;
         var t = m.t, mm;
         if (m.src === "drive-chaves" || /^Chaves\s+—\s+/.test(t)) {
           return { base: "Chaves", label: t.replace(/^Chaves\s+—\s+/, ""), sort: 0 };
@@ -1171,6 +1194,7 @@
          e o card fica com o pôster tipográfico. Cerca de 1.337 títulos têm
          arquivo no Drive e 20 têm vídeo no YouTube. */
       function thumbUrl(m) {
+        if (m.dmThumb) return m.dmThumb;
         if (m.pdThumb) return m.pdThumb;
         if (m.pdAid) return "https://archive.org/services/img/" + m.pdAid;
         if (!m.fid || m.folder) return null;
@@ -1185,6 +1209,7 @@
         var url = m.fid.slice(2);
         var match = url.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
         if (match) return "https://www.youtube-nocookie.com/embed/" + match[1] + "?autoplay=1&rel=0";
+        if (/dailymotion\.com\/embed\/video\//i.test(url)) return url;
         if (/archive\.org\/(?:download|embed)\//i.test(url)) return url.replace("/download/", "/embed/");
         if (/upload\.wikimedia\.org\/.*\.webm$/i.test(url)) return url;
         return null;
@@ -1193,6 +1218,7 @@
       function isSaga(m) { return SAGA_TITLES.indexOf(m.t) !== -1; }
       function sagaNum(m) { return SAGA_TITLES.indexOf(m.t) + 1; }
       function sourceLabel(src) {
+        if (src === "dailymotion") return "Dailymotion";
         if (src === "dominio-publico") return "Domínio público · Internet Archive";
         if (src === "dominio-publico-wikimedia") return "Domínio público · Wikimedia Commons";
         if (src === "app-drive-50") return "Google Drive";
@@ -1347,10 +1373,21 @@
         if (m.type === "video") return "Vídeo";
         return "Filme";
       }
+      function fmtDur(sec) {
+        sec = Math.round(sec || 0);
+        var hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60);
+        if (hh > 0) return hh + "h" + (mm < 10 ? "0" : "") + mm;
+        return mm + " min";
+      }
       function cardHTML(m) {
         var inList = watchlist.has(m.id) || (m.group && m.group.episodes.some(function (e) { return watchlist.has(e.id); }));
         var sub = [];
-        if (m.pd) {
+        if (m.dm) {
+          sub.push(m.dmCat);
+          if (m.dmDur) sub.push(fmtDur(m.dmDur));
+          if (m.dmLang) sub.push(m.dmLang);
+        }
+        else if (m.pd) {
           if (m.y) sub.push(m.y);
           sub.push(m.pdCat);
           sub.push(m.pdLang);
@@ -1363,6 +1400,11 @@
           sub.push(sourceLabel(m.src));
         }
         var tags = "";
+        if (m.dm) {
+          tags += '<span class="tag">Dailymotion</span>';
+          if (m.dmDur) tags += '<span class="tag">' + esc(fmtDur(m.dmDur)) + "</span>";
+          if (m.dmLang) tags += '<span class="tag">' + esc(m.dmLang) + "</span>";
+        }
         if (m.pd) {
           tags += '<span class="tag">Domínio público</span>';
           tags += '<span class="tag">' + esc(m.pdLang) + "</span>";
@@ -1404,7 +1446,7 @@
         var shown = currentList.slice(0, state.visible);
         grid.innerHTML = shown.map(cardHTML).join("");
         emptyState.hidden = currentList.length > 0;
-        resultCount.textContent = isFiltering() ? currentList.length + (currentList.length === 1 ? " título encontrado" : " títulos encontrados") : DISPLAY.length + " cards · " + CATALOG_COUNT + " títulos + " + PD_ITEMS.length + " de domínio público";
+        resultCount.textContent = isFiltering() ? currentList.length + (currentList.length === 1 ? " título encontrado" : " títulos encontrados") : DISPLAY.length + " cards · " + CATALOG_COUNT + " títulos + " + PD_ITEMS.length + " de domínio público" + (window.__dmTotal ? " + " + window.__dmTotal + " do Dailymotion" : "");
         var hasMore = state.visible < currentList.length;
         loadWrap.style.display = hasMore ? "" : "none";
         if (hasMore) loadMoreInfo.textContent = "Mostrando " + shown.length + " de " + currentList.length;
@@ -1419,6 +1461,8 @@
         var appsSec = document.getElementById("appsSection");
         var pdSec = document.getElementById("pdSection");
         if (pdSec) pdSec.hidden = filtering;
+        var dmSec = document.getElementById("dmSection");
+        if (dmSec) dmSec.hidden = filtering;
         var gamesSec = document.getElementById("gamesSection");
         if (sagaSec) sagaSec.hidden = filtering;
         if (rowsSec) rowsSec.hidden = filtering;
@@ -1513,6 +1557,7 @@
         row("Tipo", typeLabel(m));
         row("Ano", m.y ? String(m.y) : null);
         if (m.pd) { row("Categoria", m.pdCat); row("Idioma", m.pdLang); if (m.pdEps) row("Episódios", String(m.pdEps)); }
+        if (m.dm) { row("Categoria", m.dmCat); row("Duração", m.dmDur ? fmtDur(m.dmDur) : null); row("Idioma", m.dmLang); row("Canal", m.dmOwner); }
         row("Gênero", m.g);
         row("Origem", sourceLabel(m.src));
         row("Coleção", isSaga(m) ? "Saga Sobrenatural — parte " + sagaNum(m) + " de 6" : null);
@@ -1522,14 +1567,14 @@
             '<span class="mono">' + esc(initials(m.t)) + '</span>' +
             '<span class="ptitle">' + esc(m.t) + "</span></div>" +
           '<div class="modal-info"><h3 id="modalTitle">' + esc(m.t) + "</h3>" +
-            '<p class="aka">' + (m.pd ? "Clássico de domínio público — toca aqui no player, direto da fonte (" + (m.pdAid ? "Internet Archive" : "Wikimedia Commons") + "). " + m.pdLang + "." : (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir."))) + '</p>' +
+            '<p class="aka">' + (m.dm ? "Vídeo do Dailymotion — toca aqui no player oficial deles, com os anúncios do Dailymotion e de quem subiu o vídeo. " + (m.dmLang || "") + "." : (m.pd ? "Clássico de domínio público — toca aqui no player, direto da fonte (" + (m.pdAid ? "Internet Archive" : "Wikimedia Commons") + "). " + m.pdLang + "." : (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir.")))) + '</p>' +
             '<dl class="facts">' + facts + "</dl>" +
             '<div class="modal-actions">' +
               '<button type="button" class="btn btn-primary" id="modalPlay">▶ Assistir no player</button>' +
               '<button type="button" class="btn btn-dark" id="modalCopy">Copiar título para buscar no Drive</button>' +
               '<button type="button" class="btn btn-line" id="modalShare">Enviar pelo Telegrafo</button>' +
               '<button type="button" class="btn btn-line" id="modalFav">' + (inList ? "★ Na minha lista — remover" : "☆ Adicionar à minha lista") + "</button>" +
-              '<a class="btn btn-line" href="' + esc(m.pd ? (m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage) : driveViewUrl(m)) + '" target="_blank" rel="noopener">' + (m.pd ? (m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons") : (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive")))) + '</a>' +
+              '<a class="btn btn-line" href="' + esc(m.dm ? "https://www.dailymotion.com/video/" + m.dmId : (m.pd ? (m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage) : driveViewUrl(m))) + '" target="_blank" rel="noopener">' + (m.dm ? "Ver no Dailymotion" : (m.pd ? (m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons") : (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive"))))) + '</a>' +
             "</div></div>";
         document.getElementById("modalPlay").addEventListener("click", function () {
           dialog.close();
@@ -1788,7 +1833,11 @@
         } else if (externalPreview) {
           frame.src = externalPreview;
           frame.hidden = false;
-          if (m.pd) {
+          if (m.dm) {
+            link.href = "https://www.dailymotion.com/video/" + m.dmId;
+            link.textContent = "Ver no Dailymotion";
+            note.textContent = "Dailymotion · " + m.dmCat + (m.dmDur ? " · " + fmtDur(m.dmDur) : "") + (m.dmLang ? " · " + m.dmLang : "") + ". Player oficial do Dailymotion, com os anúncios deles e de quem subiu o vídeo. Se o dono bloquear a incorporação, use “Ver no Dailymotion”.";
+          } else if (m.pd) {
             link.href = m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage;
             link.textContent = m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons";
             note.textContent = "Domínio público · " + m.pdCat + " · " + m.pdLang + ". " +
@@ -1903,6 +1952,217 @@
         if (fav) { toggleFav(parseInt(fav.getAttribute("data-fav"), 10)); return; }
         var open = ev.target.closest("[data-open]");
         if (open) openDetail(parseInt(open.getAttribute("data-open"), 10));
+      });
+
+
+      /* ----- Seção Dailymotion -----
+         A API do Dailymotion devolve no máximo 1.000 resultados por
+         consulta (limit máx. 100/página, até a página 10). Para passar
+         disso, data/dailymotion.json traz consultas DIVIDIDAS por assunto,
+         canal da API (shortfilms/tv/kids/school), perfil (owners),
+         idioma pt, duração (longer_than em minutos) e período
+         (created_after/created_before). O app busca essas consultas ao
+         vivo, deduplica por id e por título, e só mantém vídeo longo,
+         allow_embed=true e explicit=false. As sementes do arquivo são
+         vídeos verificados na API em 11/12/2026 e aparecem mesmo se a
+         busca ao vivo falhar. Fora da contagem dos 2.548 títulos. */
+      var DM_FIELDS = "id,title,duration,url,thumbnail_360_url,thumbnail_480_url,allow_embed,language,channel,owner.screenname,created_time,explicit";
+      var DM_MIN_DUR = { "Filmes": 3000, "Séries": 1200, "Desenhos": 600, "Documentários": 1200 };
+      var DM_BAD_CHANNEL = { news: 1, creation: 1, webcam: 1, sport: 1, music: 1, videogames: 1 };
+      var DM_BAD_TITLE = /(trailer|teaser|ao vivo|not[ií]cia|jornal|sepultamento|resumo do filme|final explicado|hist[oó]ria explicada|er[oó]tico|porn|sexo expl[ií]cito)/i;
+      var dmState = { cat: "Todos", q: "", visible: 60, items: [], byId: {}, byTitle: {}, loaded: false, live: false, liveDone: 0, liveTotal: 0 };
+      function dmLangLabel(title) {
+        if (/legendad|legenda/i.test(title)) return "Legendado";
+        if (/dublad|dublagem|portugu[eê]s/i.test(title)) return "Dublado";
+        return "Português";
+      }
+      function dmCleanTitle(t) {
+        return String(t || "").replace(/\s+/g, " ").trim().replace(/\.+$/, "");
+      }
+      function dmAccept(v, cat) {
+        if (!v || !v.id || !v.title) return false;
+        if (v.allow_embed === false || v.explicit) return false;
+        if (v.language && v.language !== "pt") return false;
+        if ((v.duration || 0) < (DM_MIN_DUR[cat] || 600)) return false;
+        if (v.channel && DM_BAD_CHANNEL[v.channel]) return false;
+        if (DM_BAD_TITLE.test(v.title)) return false;
+        if (cat === "Documentários" && !/document[aá]rio/i.test(v.title) && v.channel !== "school") return false;
+        return true;
+      }
+      function dmAdd(v, cat) {
+        var title = dmCleanTitle(v.title);
+        var tkey = norm(title).replace(/[^a-z0-9]+/g, " ").trim();
+        if (dmState.byId[v.id] || dmState.byTitle[tkey]) return false;
+        var item = {
+          id: v.id, t: title, dur: v.duration || 0, cat: cat,
+          lang: v.lang || dmLangLabel(title),
+          thumb: v.thumbnail_480_url || v.thumbnail_360_url || v.thumb || null,
+          owner: v.owner || v["owner.screenname"] || "",
+          created: v.created_time || null, movieId: null
+        };
+        dmState.byId[v.id] = item;
+        dmState.byTitle[tkey] = item;
+        dmState.items.push(item);
+        return true;
+      }
+      function dmEnsureMovie(item) {
+        if (item.movieId !== null && MOVIES[item.movieId]) return item.movieId;
+        var m = {
+          id: MOVIES.length, shareId: "dm:" + item.id, t: item.t,
+          type: item.cat === "Séries" ? "serie" : "filme", y: null,
+          src: "dailymotion", g: "Dailymotion",
+          fid: "U:https://www.dailymotion.com/embed/video/" + item.id,
+          folder: false, dm: true, dmId: item.id, dmCat: item.cat,
+          dmDur: item.dur, dmLang: item.lang, dmOwner: item.owner,
+          dmThumb: item.thumb,
+          searchText: item.t + " dailymotion " + item.cat + " " + item.lang + " " + item.owner
+        };
+        MOVIES.push(m);
+        item.movieId = m.id;
+        return m.id;
+      }
+      function dmFiltered() {
+        var q = norm(dmState.q);
+        var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+        return dmState.items.filter(function (it) {
+          if (dmState.cat !== "Todos" && it.cat !== dmState.cat) return false;
+          if (tokens.length) {
+            var hay = norm(it.t + " " + it.cat + " " + it.lang + " " + it.owner);
+            for (var i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) === -1) return false;
+          }
+          return true;
+        });
+      }
+      function dmCardHTML(it) {
+        var idx = dmState.items.indexOf(it);
+        var sub = [it.cat, fmtDur(it.dur), it.lang];
+        if (it.owner) sub.push(it.owner);
+        return '<article class="card">' +
+          '<div style="position:relative">' +
+            '<button type="button" class="poster" data-dm-open="' + idx + '" aria-label="Ver detalhes de ' + esc(it.t) + '">' +
+              '<span class="art" style="background: radial-gradient(120% 90% at 50% 0%, #2f6db0 0%, #173a5e 55%, #081726 100%);"></span>' +
+              (it.thumb ? '<img class="thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(it.thumb) + '" alt="" onerror="this.remove()">' : "") +
+              '<span class="frame-lines"></span>' +
+              '<span class="mono">' + esc(initials(it.t)) + "</span>" +
+              '<span class="ptitle">' + esc(it.t) + "</span>" +
+              '<span class="ep-badge">' + esc(fmtDur(it.dur)) + "</span>" +
+            "</button>" +
+            '<button type="button" class="fav-btn" data-dm-fav="' + idx + '" aria-pressed="false" aria-label="Adicionar a minha lista: ' + esc(it.t) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.8-9C.6 8.9 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.9 3.5 7-2.3 4.4-9.9 9-9.9 9z" transform="scale(.92) translate(1,1)"/></svg>' +
+            "</button>" +
+            '<button type="button" class="comment-btn" data-dm-comment="' + idx + '" aria-label="Ver comentários de ' + esc(it.t) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>' +
+            "</button>" +
+          "</div>" +
+          '<div class="meta"><p class="name">' + esc(it.t) + '</p><p class="sub">' + esc(sub.join(" · ")) + "</p>" +
+          '<div class="tags"><span class="tag">Dailymotion</span><span class="tag">' + esc(it.cat) + '</span><span class="tag">' + esc(fmtDur(it.dur)) + '</span><span class="tag">' + esc(it.lang) + "</span></div></div>" +
+        "</article>";
+      }
+      function buildDmChips() {
+        var cats = ["Todos", "Filmes", "Séries", "Desenhos", "Documentários"];
+        document.getElementById("dmChips").innerHTML = cats.map(function (c) {
+          var n = c === "Todos" ? dmState.items.length : dmState.items.filter(function (i) { return i.cat === c; }).length;
+          return '<button type="button" class="chip" data-dmcat="' + esc(c) + '" aria-pressed="' + (dmState.cat === c) + '">' + esc(c) + '<span class="n">' + n + "</span></button>";
+        }).join("");
+        window.__dmTotal = dmState.items.length;
+        document.getElementById("dmCount").textContent =
+          dmState.items.length + " vídeos longos em português" +
+          (dmState.live && dmState.liveDone < dmState.liveTotal ? " · buscando mais no Dailymotion…" : "");
+      }
+      function renderDm() {
+        var list = dmFiltered();
+        var shown = list.slice(0, dmState.visible);
+        document.getElementById("dmGrid").innerHTML = shown.map(dmCardHTML).join("");
+        document.getElementById("dmEmpty").hidden = list.length > 0 || !dmState.loaded;
+        var hasMore = dmState.visible < list.length;
+        document.getElementById("dmLoadWrap").style.display = hasMore ? "" : "none";
+        if (hasMore) document.getElementById("dmLoadMoreInfo").textContent = "Mostrando " + shown.length + " de " + list.length;
+        buildDmChips();
+      }
+      function dmApiUrl(params, page) {
+        var qs = [];
+        Object.keys(params).forEach(function (k) { qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); });
+        qs.push("limit=100", "page=" + page, "fields=" + encodeURIComponent(DM_FIELDS));
+        return "https://api.dailymotion.com/videos?" + qs.join("&");
+      }
+      function dmFetchQuery(query) {
+        var jobs = (query.pages || [1]).map(function (page) {
+          return fetch(dmApiUrl(query.params, page)).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          }).then(function (data) {
+            (data.list || []).forEach(function (v) {
+              if (dmAccept(v, query.cat)) dmAdd(v, query.cat);
+            });
+          }).catch(function () { /* uma consulta falhar não derruba a seção */ });
+        });
+        return Promise.all(jobs).then(function () {
+          dmState.liveDone++;
+          renderDm();
+        });
+      }
+      function dmLiveExpand(queries) {
+        dmState.live = true;
+        dmState.liveTotal = queries.length;
+        dmState.liveDone = 0;
+        var i = 0;
+        function nextBatch() {
+          if (i >= queries.length) { dmState.live = false; renderDm(); render(); return; }
+          var batch = queries.slice(i, i + 6);
+          i += 6;
+          Promise.all(batch.map(dmFetchQuery)).then(nextBatch);
+        }
+        nextBatch();
+      }
+      function fetchDm() {
+        if (dmState.loaded) return;
+        dmState.loaded = true;
+        fetch("./data/dailymotion.json").then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (data) {
+          (data.seed || []).forEach(function (v) {
+            dmAdd({ id: v.id, title: v.title, duration: v.duration, thumb: v.thumb, owner: v.owner, lang: v.lang }, v.cat);
+          });
+          renderDm();
+          dmLiveExpand(data.queries || []);
+        }).catch(function () {
+          document.getElementById("dmCount").textContent = "Não consegui carregar o Dailymotion";
+          document.getElementById("dmEmpty").hidden = false;
+        });
+      }
+      document.getElementById("dmChips").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-dmcat]");
+        if (!b) return;
+        dmState.cat = b.getAttribute("data-dmcat");
+        dmState.visible = 60;
+        renderDm();
+      });
+      document.getElementById("dmSearchInput").addEventListener("input", function (ev) {
+        dmState.q = ev.target.value.trim();
+        dmState.visible = 60;
+        renderDm();
+      });
+      document.getElementById("dmLiveSearchBtn").addEventListener("click", function () {
+        var q = dmState.q;
+        if (!q) { showToast("Digite o que procurar no Dailymotion"); return; }
+        var cat = dmState.cat === "Todos" ? "Filmes" : dmState.cat;
+        var longer = cat === "Filmes" ? 60 : (cat === "Desenhos" ? 10 : 20);
+        showToast("Buscando “" + q + "” no Dailymotion…");
+        dmFetchQuery({ cat: cat, pages: [1], params: { search: q, language: "pt", longer_than: longer, sort: "relevance" } })
+          .then(function () { renderDm(); });
+      });
+      document.getElementById("dmLoadMoreBtn").addEventListener("click", function () {
+        dmState.visible += 60;
+        renderDm();
+      });
+      document.getElementById("dmGrid").addEventListener("click", function (ev) {
+        var cmt = ev.target.closest("[data-dm-comment]");
+        if (cmt) { openComments(dmEnsureMovie(dmState.items[parseInt(cmt.getAttribute("data-dm-comment"), 10)])); return; }
+        var fav = ev.target.closest("[data-dm-fav]");
+        if (fav) { toggleFav(dmEnsureMovie(dmState.items[parseInt(fav.getAttribute("data-dm-fav"), 10)])); return; }
+        var open = ev.target.closest("[data-dm-open]");
+        if (open) openDetail(dmEnsureMovie(dmState.items[parseInt(open.getAttribute("data-dm-open"), 10)]));
       });
 
       /* ---------- Aba TV: canais m3u/m3u8 (data/channels.json) ---------- */
@@ -2216,6 +2476,7 @@
         document.getElementById("catalogSection").hidden = !isFilmes;
         document.getElementById("appsSection").hidden = !isFilmes;
         document.getElementById("pdSection").hidden = !isFilmes;
+        document.getElementById("dmSection").hidden = !isFilmes;
         document.getElementById("tvSection").hidden = !isTv;
         document.getElementById("radioSection").hidden = !isRadio;
         document.getElementById("gamesSection").hidden = !isJogos;
@@ -2309,6 +2570,7 @@
       buildRows();
       buildPdChips();
       renderPd();
+      fetchDm();
       render();
       var sharedMovieId = new URLSearchParams(window.location.search).get("filme");
       if (sharedMovieId) {
