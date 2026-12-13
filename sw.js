@@ -1,5 +1,5 @@
 /* Cinema do Drive — service worker */
-const CACHE_NAME = "cinema-do-drive-v24";
+const CACHE_NAME = "cinema-do-drive-v25";
 const ASSETS = [
   "./",
   "./index.html",
