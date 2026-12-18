@@ -757,6 +757,53 @@
         main { padding: 24px 16px 120px; }
         .grid { gap: 24px 10px; }
       }
+
+      /* ---------- Navegação compacta (18/12): busca primeiro, hero curto ---------- */
+      section[id] { scroll-margin-top: 176px; }
+      .topbar-inner { padding-top: 9px; padding-bottom: 9px; }
+      .toolbar { top: 53px; z-index: 40; }
+      .toolbar-inner { padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+      .search-wrap input { padding-top: 9px; padding-bottom: 9px; }
+      .nav-scroll {
+        display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+        overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain; scrollbar-width: none; padding: 1px 1px 3px;
+      }
+      .nav-scroll::-webkit-scrollbar { display: none; }
+      .nav-scroll .chips, .nav-scroll .shortcut-row { display: contents; }
+      .nav-scroll .chip, .nav-scroll .shortcut-btn {
+        flex: 0 0 auto; width: auto; min-height: 2.25rem; padding: 6px 13px; font-size: .86rem;
+      }
+      .nav-scroll .shortcut-btn { background: rgba(229,9,20,.16); }
+      .nav-sep { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(255,255,255,.22); margin: 0 2px; }
+      .hero { min-height: clamp(260px, 38vh, 380px); }
+      .hero-content { padding: clamp(38px, 7vh, 64px) 4vw 52px; }
+      .hero-kicker { margin-bottom: 10px; }
+      .hero h1 { max-width: 620px; font-size: clamp(2.2rem, 5vw, 4rem); margin-bottom: 8px; }
+      .hero-meta { margin-bottom: 6px; }
+      .hero-description { margin-bottom: 18px; }
+      .hero-actions .btn { min-height: 2.65rem; }
+      body.show-tv .hero, body.show-radio .hero, body.show-jogos .hero { display: none; }
+      main { padding-top: 20px; }
+      .bnav-inner { background: rgba(8,8,8,.94); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+      .bnav-item { font-size: .68rem; padding-top: 7px; }
+      .bnav-item svg { width: 21px; height: 21px; }
+      .bnav-item.active { color: #fff; background: rgba(229,9,20,.24); }
+      .bnav-center { width: 52px; height: 52px; margin-top: -20px; }
+      @media (max-width: 700px) {
+        .toolbar { top: 50px; }
+        .toolbar-inner { padding: 9px 14px; }
+        .sort-wrap select { width: 104px; }
+        .hero { min-height: 252px; }
+        .hero-content { padding: 30px 18px 38px; }
+        .hero h1 { max-width: 340px; font-size: 2.15rem; }
+        .hero-description {
+          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+          font-size: .94rem; margin-bottom: 15px;
+        }
+        main { padding-top: 16px; }
+        section[id] { scroll-margin-top: 164px; }
+      }
     </style>
   </head>
   <body>
@@ -770,21 +817,6 @@
       </div>
     </div>
 
-    <section class="hero" id="heroSection" aria-labelledby="heroTitle">
-      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
-      <div class="hero-vignette" aria-hidden="true"></div>
-      <div class="hero-content">
-        <span class="hero-kicker"><span class="live-dot"></span> Em destaque no seu catálogo</span>
-        <h1 id="heroTitle">Cinema para assistir do seu jeito.</h1>
-        <p class="hero-meta" id="heroMeta">Filmes, séries e clássicos em um só lugar</p>
-        <p class="hero-description" id="heroDescription">Escolha um título, aperte o play e aproveite a sua biblioteca.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary hero-play" id="heroPlayBtn" type="button"><i data-lucide="play" aria-hidden="true"></i> Assistir agora</button>
-          <button class="btn btn-ghost hero-info" id="heroInfoBtn" type="button"><i data-lucide="info" aria-hidden="true"></i> Mais informações</button>
-        </div>
-      </div>
-      <div class="hero-fade" aria-hidden="true"></div>
-    </section>
 
     <div class="tabs" role="tablist" aria-label="Abas do app">
       <div class="tabs-inner">
@@ -812,16 +844,35 @@
             </select>
           </div>
         </div>
-        <div class="chips" id="genreChips" role="group" aria-label="Filtrar por gênero — deslize para o lado para ver todos"></div>
-        <div class="chips" id="extraChips" role="group" aria-label="Outros filtros — deslize para o lado para ver todos"></div>
-        <div class="shortcut-row" aria-label="Atalhos para as seções">
-          <span class="sc-label">Ir para:</span>
-          <button type="button" class="shortcut-btn" id="goPdBtn">🏛 Domínio Público</button>
-          <button type="button" class="shortcut-btn" id="goDmBtn">▶ Dailymotion</button>
-          <button type="button" class="shortcut-btn" id="goTbBtn">☁ TeraBox</button>
+        <div class="nav-scroll" aria-label="Seções e filtros — deslize para o lado">
+          <div class="shortcut-row" aria-label="Atalhos para as seções">
+            <button type="button" class="shortcut-btn" id="goPdBtn">🏛 Domínio Público</button>
+            <button type="button" class="shortcut-btn" id="goDmBtn">▶ Dailymotion</button>
+            <button type="button" class="shortcut-btn" id="goTbBtn">☁ TeraBox</button>
+          </div>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <div class="chips" id="genreChips" role="group" aria-label="Filtrar por gênero — deslize para o lado para ver todos"></div>
+          <div class="chips" id="extraChips" role="group" aria-label="Outros filtros — deslize para o lado para ver todos"></div>
         </div>
       </div>
     </div>
+
+
+    <section class="hero" id="heroSection" aria-labelledby="heroTitle">
+      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-kicker"><span class="live-dot"></span> Em destaque no seu catálogo</span>
+        <h1 id="heroTitle">Cinema para assistir do seu jeito.</h1>
+        <p class="hero-meta" id="heroMeta">Filmes, séries e clássicos em um só lugar</p>
+        <p class="hero-description" id="heroDescription">Escolha um título, aperte o play e aproveite a sua biblioteca.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary hero-play" id="heroPlayBtn" type="button"><i data-lucide="play" aria-hidden="true"></i> Assistir agora</button>
+          <button class="btn btn-ghost hero-info" id="heroInfoBtn" type="button"><i data-lucide="info" aria-hidden="true"></i> Mais informações</button>
+        </div>
+      </div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </section>
 
     <main>
       <section id="sagaSection" aria-labelledby="sagaTitle">
