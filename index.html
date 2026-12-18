@@ -615,6 +615,7 @@
           <span class="sc-label">Ir para:</span>
           <button type="button" class="shortcut-btn" id="goPdBtn">🏛 Domínio Público</button>
           <button type="button" class="shortcut-btn" id="goDmBtn">▶ Dailymotion</button>
+          <button type="button" class="shortcut-btn" id="goTbBtn">☁ TeraBox</button>
         </div>
       </div>
     </div>
@@ -691,6 +692,14 @@
           <b>Nenhum vídeo do Dailymotion encontrado</b>
           <span>Tente outra palavra ou toque em “Buscar ao vivo” para pesquisar direto na API do Dailymotion.</span>
         </div>
+      </section>
+      <section id="tbSection" aria-labelledby="tbTitle">
+        <div class="section-head">
+          <h2 id="tbTitle">TeraBox</h2>
+          <span class="count" id="tbCount"></span>
+        </div>
+        <p class="tv-note">Filmes do <b>seu TeraBox</b>, fora da contagem do catálogo do Drive. Toque no card e depois em <b>Assistir no TeraBox</b>: abre o link oficial do compartilhamento, no app ou no site do TeraBox.</p>
+        <div class="grid" id="tbGrid" style="margin-top:14px;" aria-label="TeraBox"></div>
       </section>
       <section id="appsSection" aria-labelledby="appsTitle">
         <div class="section-head">
@@ -829,7 +838,7 @@
 
     <footer>
       <div class="foot-inner">
-        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 025, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves, Chapolin e Vis a Vis e filmes da pasta Filmes Variados do Drive — 4.468 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player. A seção <b>Domínio Público</b> traz 30 clássicos do Internet Archive e do Wikimedia Commons, fora dessa contagem. A seção <b>Dailymotion</b> traz filmes, séries, desenhos e documentários longos em português do Dailymotion, também fora dessa contagem, tocando no player oficial deles, com os anúncios deles.</span>
+        <span>Catálogo completo montado a partir do seu Google Drive e dos lotes 001 a 025, filmes-drive-2, do catálogo Drive/OIO e dos episódios de Chaves, Chapolin e Vis a Vis e filmes da pasta Filmes Variados do Drive — 4.468 títulos únicos, já sem duplicados. Séries aparecem em um card só, com a lista de episódios no player. A seção <b>Domínio Público</b> traz 30 clássicos do Internet Archive e do Wikimedia Commons, fora dessa contagem. A seção <b>Dailymotion</b> traz filmes, séries, desenhos e documentários longos em português do Dailymotion, também fora dessa contagem, tocando no player oficial deles, com os anúncios deles. A seção <b>TeraBox</b> traz os filmes do seu TeraBox, também fora dessa contagem, abrindo o link oficial do compartilhamento.</span>
         <span>Para assistir, toque em um título e abra no player: o vídeo toca dentro do app, pela prévia do Google Drive, com a duração real. Os pôsteres são arte tipográfica gerada pelo app, não as capas oficiais dos filmes.</span>
         <span>Para instalar: toque em <b>“Instalar app”</b> no topo — o Cinema do Drive entra na tela inicial do celular, com o logo como ícone.</span>
         <span>Aba <b>Rádio</b>: rádios públicas oficiais só de áudio — toque numa rádio e ouça enquanto navega no app. A Rádio Bandeirantes abre direto no site oficial dela; a Antena 1 abre no site oficial dela; o BandPlay fica como link separado na aba Rádio.</span>
@@ -1069,6 +1078,27 @@
           searchText: p.t + " domínio público " + p.cat + " " + p.lang
         });
       });
+      /* ----- TeraBox (compartilhamentos do próprio Michel) -----
+         Fora da contagem do catálogo do Drive (CATALOG_COUNT), igual
+         Domínio Público e Dailymotion. Novos lotes entram aqui como
+         objetos { t, y, cat, g, surl, capa } — só o código do link
+         depois de /s/, nunca token ou cookie. Toque abre o link
+         oficial do TeraBox; não há player embutido deles. */
+      var TB_ITEMS = [
+        { t: "Duna: Parte Dois", y: 2024, cat: "Filmes", g: "Ficção científica", surl: "1OqehzxEplsKGI0Ha8oUjfg", capa: null }
+      ];
+      function tbUrl(m) { return "https://1024terabox.com/s/" + m.tbSurl; }
+      TB_ITEMS.forEach(function (tb) {
+        MOVIES.push({
+          id: MOVIES.length,
+          shareId: "terabox:" + tb.surl,
+          t: tb.t, type: tb.cat === "Séries" ? "serie" : "filme", y: tb.y,
+          src: "terabox", g: tb.g || "TeraBox",
+          fid: "U:https://1024terabox.com/s/" + tb.surl,
+          folder: false, tb: true, tbCat: tb.cat, tbSurl: tb.surl, tbThumb: tb.capa || null,
+          searchText: tb.t + " terabox " + tb.cat + " " + (tb.g || "")
+        });
+      });
       /* ----- Agrupamento de séries (estilo OIO Fam) -----
          Só na exibição: nenhum título ou link é apagado do catálogo.
          Episódios/temporadas da mesma série viram UM card na grade e nos
@@ -1085,7 +1115,7 @@
         return b.replace(/^(a\s+)?s[ée]rie\s+/i, "").replace(/[\s—-]+$/, "").trim();
       }
       function seriesParse(m) {
-        if (m.pd || m.dm) return null;
+        if (m.pd || m.dm || m.tb) return null;
         var t = m.t, mm;
         if (m.src === "drive-chaves" || /^Chaves\s+—\s+/.test(t)) {
           return { base: "Chaves", label: t.replace(/^Chaves\s+—\s+/, ""), sort: 0 };
@@ -1237,6 +1267,7 @@
          arquivo no Drive e 20 têm vídeo no YouTube. */
       function thumbUrl(m) {
         if (m.dmThumb) return m.dmThumb;
+        if (m.tbThumb) return m.tbThumb;
         if (m.pdThumb) return m.pdThumb;
         if (m.pdAid) return "https://archive.org/services/img/" + m.pdAid;
         if (!m.fid || m.folder) return null;
@@ -1266,6 +1297,7 @@
       function isSaga(m) { return SAGA_TITLES.indexOf(m.t) !== -1; }
       function sagaNum(m) { return SAGA_TITLES.indexOf(m.t) + 1; }
       function sourceLabel(src) {
+        if (src === "terabox") return "TeraBox";
         if (src === "dailymotion") return "Dailymotion";
         if (src === "dominio-publico") return "Domínio público · Internet Archive";
         if (src === "dominio-publico-wikimedia") return "Domínio público · Wikimedia Commons";
@@ -1435,6 +1467,11 @@
           if (m.dmDur) sub.push(fmtDur(m.dmDur));
           if (m.dmLang) sub.push(m.dmLang);
         }
+        else if (m.tb) {
+          if (m.y) sub.push(m.y);
+          sub.push(m.tbCat);
+          sub.push("TeraBox");
+        }
         else if (m.pd) {
           if (m.y) sub.push(m.y);
           sub.push(m.pdCat);
@@ -1452,6 +1489,9 @@
           tags += '<span class="tag">Dailymotion</span>';
           if (m.dmDur) tags += '<span class="tag">' + esc(fmtDur(m.dmDur)) + "</span>";
           if (m.dmLang) tags += '<span class="tag">' + esc(m.dmLang) + "</span>";
+        }
+        if (m.tb) {
+          tags += '<span class="tag">TeraBox</span>';
         }
         if (m.pd) {
           tags += '<span class="tag">Domínio público</span>';
@@ -1511,6 +1551,8 @@
         if (pdSec) pdSec.hidden = filtering;
         var dmSec = document.getElementById("dmSection");
         if (dmSec) dmSec.hidden = filtering;
+        var tbSec = document.getElementById("tbSection");
+        if (tbSec) tbSec.hidden = filtering;
         var gamesSec = document.getElementById("gamesSection");
         if (sagaSec) sagaSec.hidden = filtering;
         if (rowsSec) rowsSec.hidden = filtering;
@@ -1568,6 +1610,7 @@
       }
       document.getElementById("goPdBtn").addEventListener("click", function () { goToSection("pdSection"); });
       document.getElementById("goDmBtn").addEventListener("click", function () { goToSection("dmSection"); });
+      document.getElementById("goTbBtn").addEventListener("click", function () { goToSection("tbSection"); });
       loadMoreBtn.addEventListener("click", function () {
         state.visible += PAGE;
         render();
@@ -1621,6 +1664,7 @@
         row("Tipo", typeLabel(m));
         row("Ano", m.y ? String(m.y) : null);
         if (m.pd) { row("Categoria", m.pdCat); row("Idioma", m.pdLang); if (m.pdEps) row("Episódios", String(m.pdEps)); }
+        if (m.tb) { row("Categoria", m.tbCat); }
         if (m.dm) { row("Categoria", m.dmCat); row("Duração", m.dmDur ? fmtDur(m.dmDur) : null); row("Idioma", m.dmLang); row("Canal", m.dmOwner); }
         row("Gênero", m.g);
         row("Origem", sourceLabel(m.src));
@@ -1631,16 +1675,17 @@
             '<span class="mono">' + esc(initials(m.t)) + '</span>' +
             '<span class="ptitle">' + esc(m.t) + "</span></div>" +
           '<div class="modal-info"><h3 id="modalTitle">' + esc(m.t) + "</h3>" +
-            '<p class="aka">' + (m.dm ? "Vídeo do Dailymotion — toca aqui no player oficial deles, com os anúncios do Dailymotion e de quem subiu o vídeo. " + (m.dmLang || "") + "." : (m.pd ? "Clássico de domínio público — toca aqui no player, direto da fonte (" + (m.pdAid ? "Internet Archive" : "Wikimedia Commons") + "). " + m.pdLang + "." : (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir.")))) + '</p>' +
+            '<p class="aka">' + (m.tb ? "Filme do seu TeraBox — toque em Assistir no TeraBox para abrir o link oficial do compartilhamento. " : (m.dm ? "Vídeo do Dailymotion — toca aqui no player oficial deles, com os anúncios do Dailymotion e de quem subiu o vídeo. " + (m.dmLang || "") + "." : (m.pd ? "Clássico de domínio público — toca aqui no player, direto da fonte (" + (m.pdAid ? "Internet Archive" : "Wikimedia Commons") + "). " + m.pdLang + "." : (m.fid && m.fid.indexOf("U:") === 0 ? "Este título abre em uma fonte externa." : (m.fid ? "Assista aqui no player ou direto no seu Google Drive." : "Busque por este título no seu Google Drive para assistir."))))) + '</p>' +
             '<dl class="facts">' + facts + "</dl>" +
             '<div class="modal-actions">' +
-              '<button type="button" class="btn btn-primary" id="modalPlay">▶ Assistir no player</button>' +
+              '<button type="button" class="btn btn-primary" id="modalPlay">' + (m.tb ? "▶ Assistir no TeraBox" : "▶ Assistir no player") + '</button>' +
               '<button type="button" class="btn btn-dark" id="modalCopy">Copiar título para buscar no Drive</button>' +
               '<button type="button" class="btn btn-line" id="modalShare">Enviar pelo Telegrafo</button>' +
               '<button type="button" class="btn btn-line" id="modalFav">' + (inList ? "★ Na minha lista — remover" : "☆ Adicionar à minha lista") + "</button>" +
-              '<a class="btn btn-line" href="' + esc(m.dm ? "https://www.dailymotion.com/video/" + m.dmId : (m.pd ? (m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage) : driveViewUrl(m))) + '" target="_blank" rel="noopener">' + (m.dm ? "Ver no Dailymotion" : (m.pd ? (m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons") : (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive"))))) + '</a>' +
+              '<a class="btn btn-line" href="' + esc(m.tb ? tbUrl(m) : (m.dm ? "https://www.dailymotion.com/video/" + m.dmId : (m.pd ? (m.pdAid ? "https://archive.org/details/" + m.pdAid : m.pdPage) : driveViewUrl(m)))) + '" target="_blank" rel="noopener">' + (m.tb ? "Abrir no TeraBox" : (m.dm ? "Ver no Dailymotion" : (m.pd ? (m.pdAid ? "Ver no Internet Archive" : "Ver no Wikimedia Commons") : (m.fid && m.fid.indexOf("U:") === 0 ? "Abrir conteúdo externo" : (m.folder ? "Abrir pasta no Drive" : (m.fid ? "Assistir no Drive" : "Buscar no Drive")))))) + '</a>' +
             "</div></div>";
         document.getElementById("modalPlay").addEventListener("click", function () {
+          if (m.tb) { window.open(tbUrl(m), "_blank", "noopener"); return; }
           dialog.close();
           openPlayer(idx);
         });
@@ -2020,6 +2065,22 @@
         if (open) openDetail(parseInt(open.getAttribute("data-open"), 10));
       });
 
+
+      /* ----- Seção TeraBox ----- */
+      function renderTb() {
+        var items = MOVIES.filter(function (m) { return m.tb; });
+        document.getElementById("tbGrid").innerHTML = items.map(cardHTML).join("");
+        document.getElementById("tbCount").textContent = items.length + (items.length === 1 ? " título" : " títulos") + " · abre no TeraBox oficial";
+      }
+      document.getElementById("tbGrid").addEventListener("click", function (ev) {
+        var cmt = ev.target.closest("[data-comment]");
+        if (cmt) { openComments(parseInt(cmt.getAttribute("data-comment"), 10)); return; }
+        var fav = ev.target.closest("[data-fav]");
+        if (fav) { toggleFav(parseInt(fav.getAttribute("data-fav"), 10)); return; }
+        var open = ev.target.closest("[data-open]");
+        if (open) openDetail(parseInt(open.getAttribute("data-open"), 10));
+      });
+      renderTb();
 
       /* ----- Seção Dailymotion -----
          A API do Dailymotion devolve no máximo 1.000 resultados por
@@ -2543,6 +2604,7 @@
         document.getElementById("appsSection").hidden = !isFilmes;
         document.getElementById("pdSection").hidden = !isFilmes;
         document.getElementById("dmSection").hidden = !isFilmes;
+        document.getElementById("tbSection").hidden = !isFilmes;
         document.getElementById("tvSection").hidden = !isTv;
         document.getElementById("radioSection").hidden = !isRadio;
         document.getElementById("gamesSection").hidden = !isJogos;
