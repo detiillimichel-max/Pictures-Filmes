@@ -8,7 +8,7 @@
     <link rel="manifest" href="./manifest.json" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#050505" />
     <meta name="description" content="Cinema do Drive — catálogo de filmes, séries e vídeos do seu Google Drive, instalável como app." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -570,6 +570,193 @@
         .poster, .toast, .player-stage { transition: none; }
         .player-stage.playing .art { animation: none; }
       }
+
+      /* ---------- Pictures-Filmes: camada visual streaming ---------- */
+      :root {
+        --bg: #050505;
+        --bg-raise: #181818;
+        --bg-sink: #000;
+        --ink: #f5f5f5;
+        --ink-soft: #b3b3b3;
+        --ink-faint: #808080;
+        --line: rgba(255,255,255,.14);
+        --accent: #e50914;
+        --accent-strong: #ff1f2d;
+        --accent-ink: #fff;
+        --gold: #f2c14e;
+        --chip-bg: #262626;
+        --chip-on: #e50914;
+        --chip-on-ink: #fff;
+        --shadow: 0 18px 40px rgba(0,0,0,.48);
+        --hero-ink: #fff;
+        --radius: 6px;
+      }
+      body {
+        background: #050505;
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: linear-gradient(180deg, rgba(0,0,0,.98), rgba(0,0,0,.82));
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        backdrop-filter: blur(14px);
+      }
+      .topbar-inner {
+        max-width: 1440px;
+        padding: 14px 4vw;
+        gap: 10px;
+      }
+      .brand {
+        margin-right: auto;
+        color: #fff;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: clamp(1rem, 1.8vw, 1.25rem);
+        font-weight: 900;
+        letter-spacing: .045em;
+        text-transform: uppercase;
+      }
+      .brand svg { color: var(--accent); width: 22px; height: 22px; }
+      .topbar .btn { font-size: .84rem; min-height: 2.3rem; padding: 7px 13px; }
+      .btn { border-radius: 4px; }
+      .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+      .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.16); }
+      .btn-ghost:hover { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.4); }
+
+      .hero {
+        position: relative;
+        isolation: isolate;
+        max-width: 1440px;
+        min-height: clamp(420px, 61vh, 640px);
+        margin: 0 auto;
+        overflow: hidden;
+        background: #111;
+      }
+      .hero-backdrop, .hero-vignette, .hero-fade { position: absolute; inset: 0; pointer-events: none; }
+      .hero-backdrop {
+        z-index: -3;
+        background:
+          radial-gradient(ellipse at 76% 42%, rgba(90, 28, 32, .34), transparent 32%),
+          linear-gradient(112deg, #24080b 0%, #421317 40%, #111 84%);
+        background-position: center;
+        background-size: cover;
+        transition: background-image .3s ease;
+      }
+      .hero-backdrop::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.62) 35%, rgba(0,0,0,.14) 76%, rgba(0,0,0,.45) 100%);
+      }
+      .hero-vignette { z-index: -2; background: linear-gradient(180deg, rgba(0,0,0,.08) 45%, #050505 100%); }
+      .hero-fade { z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 62%); }
+      .hero-content {
+        max-width: 1440px;
+        padding: clamp(74px, 13vh, 142px) 4vw 92px;
+      }
+      .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        color: #e8e8e8;
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+      .live-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 5px rgba(229,9,20,.16); }
+      .hero h1 {
+        max-width: 680px;
+        margin: 0 0 12px;
+        color: #fff;
+        font-size: clamp(2.7rem, 6.8vw, 5.8rem);
+        font-weight: 900;
+        letter-spacing: -.055em;
+        line-height: .96;
+      }
+      .hero-meta { margin: 0 0 12px; color: #e6e6e6; font-size: .96rem; font-weight: 700; }
+      .hero-description { max-width: 520px; margin: 0 0 24px; color: #d0d0d0; font-size: clamp(.95rem, 1.5vw, 1.1rem); line-height: 1.5; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .hero-actions .btn { min-height: 2.9rem; padding: 9px 17px; font-weight: 800; }
+      .hero-actions svg { width: 18px; height: 18px; fill: currentColor; }
+      .hero-info { background: rgba(109,109,110,.76); border-color: transparent; }
+      .toolbar {
+        top: 62px;
+        background: rgba(5,5,5,.94);
+        border-bottom-color: rgba(255,255,255,.1);
+        backdrop-filter: blur(18px);
+      }
+      .toolbar-inner { max-width: 1440px; padding: 14px 4vw; }
+      .search-wrap input, .sort-wrap select { background: #181818; border-color: #404040; border-radius: 4px; }
+      .search-wrap input:focus, .sort-wrap select:focus { border-color: #999; outline: none; }
+      .chip { background: #262626; border-color: #444; border-radius: 4px; color: #e5e5e5; }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .shortcut-btn { background: rgba(229,9,20,.12); border-color: rgba(229,9,20,.65); border-radius: 4px; }
+      .shortcut-btn:active { background: var(--accent); }
+      main { max-width: 1440px; padding: 30px 4vw 130px; }
+      .section-head { margin: 38px 0 16px; }
+      .section-head h2, .row-head h3 { font-family: Arial, Helvetica, sans-serif; font-weight: 800; letter-spacing: -.025em; }
+      .section-head h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+      .section-head .count, .row-head .rcount { color: #888; letter-spacing: .03em; text-transform: none; }
+      .saga-step, .tv-card, .empty, .cmt-item { background: #181818; border-color: #303030; border-radius: 4px; }
+      .saga-step:hover, .tv-card:hover { border-color: #777; background: #222; }
+      .saga-step .num { color: var(--accent); }
+      .grid { gap: 28px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .poster { border-radius: 5px; border-color: #262626; box-shadow: 0 12px 28px rgba(0,0,0,.42); transition: transform .22s ease, box-shadow .22s ease; }
+      .poster:hover { transform: scale(1.045); box-shadow: 0 18px 36px rgba(0,0,0,.68); z-index: 4; }
+      .poster::after { height: 65%; background: linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.08) 78%, transparent); }
+      .poster .frame-lines { inset: 0; border: 0; border-radius: 0; }
+      .poster .mono { top: 22%; font-size: 3.8rem; opacity: .88; }
+      .poster .ptitle { left: 12px; right: 12px; bottom: 14px; font-family: Arial, Helvetica, sans-serif; font-size: .9rem; font-weight: 800; letter-spacing: .02em; }
+      .poster .pyear { left: 12px; bottom: 8px; }
+      .fav-btn, .comment-btn { top: 8px; background: rgba(0,0,0,.72); }
+      .fav-btn[aria-pressed="true"] { color: #ffd21f; }
+      .card .meta { padding: 0; }
+      .card .meta .name { font-size: .92rem; font-weight: 700; }
+      .card .meta .sub { color: #888; }
+      .tag { border-color: #383838; color: #9e9e9e; }
+      .carousel { gap: 16px; scrollbar-color: #555 transparent; }
+      .carousel .card { flex-basis: 190px; }
+      .row-block { margin-bottom: 34px; }
+      .car-btn { background: #1e1e1e; border-color: #444; border-radius: 4px; }
+      .car-btn:hover { border-color: #aaa; color: #fff; }
+      .load-wrap .btn, .row-load .btn { border-radius: 4px; }
+      .bnav-inner { max-width: 680px; background: rgba(20,20,20,.9); border-top-color: rgba(255,255,255,.14); }
+      .bnav-item.active { color: #fff; background: rgba(229,9,20,.18); }
+      .bnav-center { background: var(--accent); box-shadow: 0 10px 28px rgba(229,9,20,.42); }
+      footer { border-top-color: #242424; }
+      dialog { background: #181818; border-color: #333; border-radius: 6px; }
+      dialog::backdrop { background: rgba(0,0,0,.78); }
+      .modal-close { background: #242424; border-color: #444; }
+      .modal-close:hover { background: #333; }
+      .modal-info h3, .cmt-wrap h3, .player-info h3, .episode-box h4 { font-family: Arial, Helvetica, sans-serif; font-weight: 800; }
+      .modal-poster, .player-stage { border-radius: 5px; }
+      .pbtn, .ep-btn { border-radius: 4px; }
+      .pbtn[aria-pressed="true"], .pbtn-drive, .ep-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .radio-bar { background: #181818; border-top-color: var(--accent); }
+      @media (min-width: 680px) {
+        .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+      @media (min-width: 1120px) {
+        .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .hero { border-radius: 0 0 5px 5px; }
+      }
+      @media (max-width: 700px) {
+        .topbar-inner { padding: 11px 16px; }
+        .topbar .btn-ghost { display: none; }
+        .brand { font-size: .96rem; }
+        .hero { min-height: 470px; }
+        .hero-content { padding: 104px 20px 80px; }
+        .hero h1 { max-width: 360px; font-size: clamp(2.55rem, 12vw, 4rem); }
+        .toolbar { top: 52px; }
+        .toolbar-inner { padding: 11px 16px; }
+        main { padding: 24px 16px 120px; }
+        .grid { gap: 24px 10px; }
+      }
     </style>
   </head>
   <body>
@@ -582,6 +769,22 @@
         <a class="btn btn-ghost" href="https://drive.google.com/" target="_blank" rel="noopener">Abrir meu Google Drive</a>
       </div>
     </div>
+
+    <section class="hero" id="heroSection" aria-labelledby="heroTitle">
+      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-kicker"><span class="live-dot"></span> Em destaque no seu catálogo</span>
+        <h1 id="heroTitle">Cinema para assistir do seu jeito.</h1>
+        <p class="hero-meta" id="heroMeta">Filmes, séries e clássicos em um só lugar</p>
+        <p class="hero-description" id="heroDescription">Escolha um título, aperte o play e aproveite a sua biblioteca.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary hero-play" id="heroPlayBtn" type="button"><i data-lucide="play" aria-hidden="true"></i> Assistir agora</button>
+          <button class="btn btn-ghost hero-info" id="heroInfoBtn" type="button"><i data-lucide="info" aria-hidden="true"></i> Mais informações</button>
+        </div>
+      </div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </section>
 
     <div class="tabs" role="tablist" aria-label="Abas do app">
       <div class="tabs-inner">
@@ -2695,12 +2898,32 @@
         if (ev.target === document.getElementById("tvDialog")) document.getElementById("tvDialog").close();
       });
 
+      function initHero() {
+        var hero = document.getElementById("heroSection");
+        if (!hero || !Array.isArray(DISPLAY) || !DISPLAY.length) return;
+        var preferred = DISPLAY.find(function (movie) {
+          return /história sem fim/i.test(movie.t || "") && thumbUrl(movie);
+        });
+        var heroMovie = preferred || DISPLAY.find(function (movie) { return thumbUrl(movie); }) || DISPLAY[0];
+        if (!heroMovie) return;
+        var title = heroMovie.t || "Em destaque";
+        var image = thumbUrl(heroMovie);
+        var backdrop = document.getElementById("heroBackdrop");
+        if (image) backdrop.style.backgroundImage = "url('" + image.replace(/'/g, "%27") + "')";
+        document.getElementById("heroTitle").textContent = title;
+        document.getElementById("heroMeta").textContent = [heroMovie.y, typeLabel(heroMovie), sourceLabel(heroMovie)].filter(Boolean).join("  ·  ");
+        document.getElementById("heroDescription").textContent = heroMovie.desc || heroMovie.description || "Uma escolha especial do catálogo Pictures-Filmes para sua próxima sessão.";
+        document.getElementById("heroPlayBtn").addEventListener("click", function () { openDetail(heroMovie.id); });
+        document.getElementById("heroInfoBtn").addEventListener("click", function () { openDetail(heroMovie.id); });
+      }
+
       buildChips();
       buildRows();
       buildPdChips();
       renderPd();
       fetchDm();
       render();
+      initHero();
       var sharedMovieId = new URLSearchParams(window.location.search).get("filme");
       if (sharedMovieId) {
         var sharedMovie = MOVIES.find(function (movie) { return movie.shareId === sharedMovieId; });
